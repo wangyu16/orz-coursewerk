@@ -53,7 +53,7 @@
       "id": "repo:CHANGELOG.md",
       "path": "CHANGELOG.md",
       "type": "release-metadata",
-      "hash": "d9ff69aacb9034e97f5c2669243ef58722bb64687f0de80591bd58bd8c4afb37"
+      "hash": "6cb93b40a7119b4566cb452bfb08539481cf4dde2f6fc94eebbc656ed061c5e1"
     },
     {
       "id": "repo:CLAUDE.md",
@@ -65,7 +65,7 @@
       "id": "repo:COMPATIBILITY.md",
       "path": "COMPATIBILITY.md",
       "type": "agent-constitution",
-      "hash": "a3a4f6bcb29e8933c13b314099971fcf8effae4dfbd0c8ef81261e1025d12356"
+      "hash": "164641455fd823889afc3fcf5b2757cf442e429fc8e81d622dec40cdbfbba1fa"
     },
     {
       "id": "repo:docs/assembling-carriers.md",
@@ -1235,7 +1235,7 @@
       "id": "repo:site-type/site-type.json",
       "path": "site-type/site-type.json",
       "type": "repository-support",
-      "hash": "e1056107dc67af8e28fe1aef3340365b4c0550eb6aee616c9ad87596ebf734b3"
+      "hash": "cecd0ff65c08a67a30b64be9ccaf8f7cd983422db6f1a97d2748f635d855e004"
     },
     {
       "id": "repo:site-type/starters/assessment-guide.md",
@@ -1403,7 +1403,7 @@
       "id": "repo:system/REQUIREMENTS.json",
       "path": "system/REQUIREMENTS.json",
       "type": "system-governance",
-      "hash": "0c8944c114894947548ffc1f5d8eac15286f6613b1b450b9715065f1671a90d4"
+      "hash": "4b188a60a18736443cae841c63ed4e3823276344c530392c11203e6fa1e8ffca"
     },
     {
       "id": "repo:system/rounds/P1-records.md",
@@ -2453,7 +2453,7 @@
       "id": "repo:tests/site-type-assets.test.mjs",
       "path": "tests/site-type-assets.test.mjs",
       "type": "test",
-      "hash": "70e25a4fd5fc7206019eb5bc098e95760b253b5b4ab8befe1647f006906386ed"
+      "hash": "c18f64ac37079de80ac7b27768427e72dd063bef4bfe446c4e63ab4dd314f84b"
     },
     {
       "id": "repo:tests/site.test.mjs",
@@ -5642,6 +5642,14 @@
       },
       {
         "id": "req.sitetype.assets",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.sitetype.course-details",
         "phase": "P11",
         "tiers": [
           "T1"

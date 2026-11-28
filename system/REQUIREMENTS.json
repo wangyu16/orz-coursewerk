@@ -4115,8 +4115,23 @@
       "tiers": [
         "T1"
       ],
-      "statement": "Concurrent edits combined by block (family SITE-TYPE-CONTRACT §5 draft 15, edits \"blocks\", additive; Alembic's schema accepts it): the slides document, the slides unit folder and the README (About this course) say edits \"blocks\" (slides one block per slide, Markdown per ## section, as orz-markdown splits them); the study guide and practice (and their unit folders) stay \"sections\"; the concept map, assessment guide and course map stay \"keep-both\". Every declared document says how its edits combine, and a paged document, if one is declared, says \"blocks\". The definition's version is 1.0.0-dev.2 (a changed definition is a new version: Alembic vendors it by checksum).",
+      "statement": "Concurrent edits combined by block (family SITE-TYPE-CONTRACT §5 draft 15, edits \"blocks\", additive; Alembic's schema accepts it): the slides document, the slides unit folder and the README (About this course) say edits \"blocks\" (slides one block per slide, Markdown per ## section, as orz-markdown splits them); the study guide and practice (and their unit folders) stay \"sections\"; the concept map, assessment guide and course map stay \"keep-both\". Every declared document says how its edits combine, and a paged document, if one is declared, says \"blocks\". A changed definition is a new version (Alembic vendors it by checksum).",
       "source": "family SITE-TYPE-CONTRACT draft 15 (2026-11-14); owner 2026-11-17 (batch approved: \"all three as recommended\")",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/site-type-assets.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.sitetype.course-details",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "The course details the site type declares (family SITE-TYPE-CONTRACT §5 details; Alembic shows them as Course details and names none itself) are, in order: description (text, 2000), subtitle labelled Course number (line, 120), audience (line, 200), subject (line, 100), level (line, 100) and term labelled Term (line, 120); all optional, each with only id, label, type and max (Alembic's schema is strict). The course website's front page (orz-site 0.4, family FC-20) shows the course number under the title and the term with This semester. The definition's version is 1.0.0-dev.3 (a changed definition is a new version: Alembic vendors it by checksum).",
+      "source": "owner 2026-11-28 (approved: add Course number and Term to the course details for the orz-site 0.4 front page)",
       "status": "closed",
       "evidence": {
         "T1": [

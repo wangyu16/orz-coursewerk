@@ -50,5 +50,20 @@ test("concurrent edits are combined by block where Alembic can (req.sitetype.edi
   // nothing is left on the default (`whole`), and a paged document, if one is declared, is combined by block too
   for (const d of def.documents) assert.ok(d.edits, `${d.id} says how edits combine`);
   for (const d of def.documents.filter((x) => x.format === "paged")) assert.equal(d.edits, "blocks", d.id);
-  assert.equal(def.version, "1.0.0-dev.2", "a changed definition is a new version (Alembic vendors it by checksum)");
+});
+
+test("the course details include a course number and a term, both optional lines (req.sitetype.course-details)", () => {
+  // Alembic shows the definition's details as Course details and names none itself; the course website's front page
+  // (orz-site 0.4, family FC-20) shows the course number under the title and the term with This semester.
+  assert.deepEqual(def.details, [
+    { id: "description", label: "Description", type: "text", max: 2000 },
+    { id: "subtitle", label: "Course number", type: "line", max: 120 },
+    { id: "audience", label: "Who it's for", type: "line", max: 200 },
+    { id: "subject", label: "Subject", type: "line", max: 100 },
+    { id: "level", label: "Level", type: "line", max: 100 },
+    { id: "term", label: "Term", type: "line", max: 120 },
+  ]);
+  // every detail has exactly the fields Alembic's strict schema accepts, and none is required
+  for (const d of def.details) assert.deepEqual(Object.keys(d).sort(), ["id", "label", "max", "type"], d.id);
+  assert.equal(def.version, "1.0.0-dev.3", "a changed definition is a new version (Alembic vendors it by checksum)");
 });

@@ -1,5 +1,15 @@
 # Coursewerk changelog
 
+## Unreleased
+
+- **Site type definition 1.0.0-dev.3: Course number and Term in the course details** (owner 2026-11-28; family
+  SITE-TYPE-CONTRACT §5 details, FC-20). Two optional one-line details: `subtitle`, labelled "Course number" (e.g.
+  CHEM 101; at most 120 characters), after the description, and `term`, labelled "Term" (e.g. Spring 2027; at most
+  120 characters), after the level. Alembic shows the definition's details as Course details and names none itself;
+  the course website's front page (orz-site 0.4) shows the course number under the title and the term with This
+  semester. Nothing else in the definition changes; Alembic vendors it by checksum, so it takes this version when it
+  next vendors it. `req.sitetype.course-details`.
+
 ## v1.0.8 (2026-11-20)
 
 - **Grouped findings in Alembic's Needs you** (owner 2026-11-17; family FC-16 v1 §3). A finding that comes up in many
