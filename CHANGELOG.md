@@ -1,6 +1,6 @@
 # Coursewerk changelog
 
-## Unreleased
+## v1.0.9 (2026-11-28)
 
 - **Site type definition 1.0.0-dev.3: Course number and Term in the course details** (owner 2026-11-28; family
   SITE-TYPE-CONTRACT §5 details, FC-20). Two optional one-line details: `subtitle`, labelled "Course number" (e.g.
