@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "planId": "106457887ee9c70ec7f353a9a991e4d40ef779333ae1d5349b4c63ec7a172a27",
+  "baseRef": "main",
+  "baseTip": "4067ee372ef7b9759e7248a6971e35f21b574d7f",
+  "baseCommit": "4067ee372ef7b9759e7248a6971e35f21b574d7f",
+  "reviewedHead": "4067ee372ef7b9759e7248a6971e35f21b574d7f",
+  "changed": [
+    "design/2026-11-29-light-check-slides-plotly.md"
+  ],
+  "requiredReview": [
+    "design/2026-11-29-light-check-slides-plotly.md"
+  ],
+  "reviewed": [
+    "design/2026-11-29-light-check-slides-plotly.md"
+  ],
+  "impactedClaims": [],
+  "testResults": [],
+  "attestation": "Design note only (design/2026-11-29-light-check-slides-plotly.md): owner-approved 2026-11-29 changes A (light check), B (slides mirror the study guide), C (Plotly figures as assets). No code, contract, skill, template or test changed; no claim impacted; no tests required by the plan. Reviewed by the agent against the cited files.",
+  "generatedIndexHash": "e0301afdc8e63384b2dcfef18312b3e89c6661cc2ce9db2df22e0c388f87ba26",
+  "acceptedAt": "2026-11-29T22:09:07.953Z"
+}

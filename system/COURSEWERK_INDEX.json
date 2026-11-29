@@ -68,6 +68,12 @@
       "hash": "164641455fd823889afc3fcf5b2757cf442e429fc8e81d622dec40cdbfbba1fa"
     },
     {
+      "id": "repo:design/2026-11-29-light-check-slides-plotly.md",
+      "path": "design/2026-11-29-light-check-slides-plotly.md",
+      "type": "repository-support",
+      "hash": "7cf14655a6e21db139d7f5097f833f02533802fb528b800d0f9043e7cb5b8a3b"
+    },
+    {
       "id": "repo:docs/assembling-carriers.md",
       "path": "docs/assembling-carriers.md",
       "type": "documentation",
