@@ -1,6 +1,6 @@
 # Coursewerk changelog
 
-## Unreleased
+## v1.1.0 (2026-11-30)
 
 Owner 2026-11-29 (design note `design/2026-11-29-light-check-slides-plotly.md`, parts A and B; all ten questions as
 recommended, except: copyright is a warning, never a gate). Minor version: a second check level and new checks, all
