@@ -104,6 +104,13 @@ The single most important transformation. Full detail in the orz-slides skill; t
 - **Rich layout for logic** — `2col`/`main-side` splits for compare, a `:::warning` for a pitfall, an
   objective badge; reuse the study guide's figures, sized legible-not-dominating.
 - **Sequence:** title → objectives → chapter-logic → per-section concept slides → synthesis/closing.
+- **Slides mirror the study guide (owner 2026-11-29).** Write the deck from the study guide's sections: copy every
+  graphic unit (formula, equation, `\ce{}`, SMILES, figure, table row) byte for byte, condense statements to bullets
+  (shorter, never stronger, nothing added), and name each content slide's sources in one line after its marker,
+  `<!-- from: blk-… -->`. This is checked deterministically (ms11: a formula that differs from its source is a defect,
+  named with the nearest source formula) and by a cheap condensation review (`verify.mjs condense`); a slide that
+  passes both inherits its sources' status and owes no review of its own. The style limits (ms12, advisory) are in
+  `skills/courseguide-standards` §2.
 
 ---
 
@@ -132,7 +139,9 @@ The single most important transformation. Full detail in the orz-slides skill; t
 - **Same skeleton every chapter** — same section order, same device semantics, same figure style, so a
   student never re-learns how to read the material.
 - **Cross-deliverable check:** concept map ↔ study guide ↔ slides ↔ assessment ↔ practice all cover the same
-  concepts in the same order. A concept in one but missing from another is a coherence gap.
+  concepts in the same order. A concept in one but missing from another is a coherence gap. Between the study
+  guide and the slides, the graphic units are checked deterministically (ms11, the slides' `from:` lines); the
+  rest of this comparison is an agent review.
 - **Editorial pass:** proofread every chapter for spelling, grammar, clarity, repeated wording, terminology,
   tone, notation, and internal references. Then compare chapters as a set so headings, objective verbs, labels,
   semantic formatting, and figure/slide conventions form one design system. This is an agent/editor review;

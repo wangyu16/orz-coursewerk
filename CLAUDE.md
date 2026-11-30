@@ -23,6 +23,10 @@ decides only what a person must. Read this file, then `PROCEDURE.md`.
   harness aims to surface every one.
 - **Level 2** — conceptual soundness. Best effort, through blind review.
 
+**Two check levels** (owner 2026-11-29; `PROCEDURE.md` "Check levels"): **thorough**, the promises above, every one
+holding Publish; and **light** ("publishable now"), for a course under continuous development: copyright warnings,
+organization and a quick quality pass, with what the thorough check owes counted, never waived.
+
 You may author from your own knowledge. The origin is recorded.
 
 ## What you are building
@@ -118,11 +122,14 @@ Bring few, critical questions, then do large chunks of work on your own.
   instructor's text it is a one-line diff they accept or not. Stay silent
   on rephrasing that keeps the meaning.
 - **Copyright-clean, by positive provenance.**
-  - Figures are self-generated or openly licensed, and recorded.
+  - Figures are self-generated or openly licensed, and recorded. Every borrowed thing a page shows names its source
+    and licence, or is marked original; an item without one is the instructor's question (a warning, never a gate).
   - Prose is original: facts from sources, never their sentences.
   - Public packages pass the rights checks; private ones are never cleared for public release.
 - **The private folder is private.** Instructor-only material (summative keys, exams, private notes) goes only under
   `package/private/`.
+- **Slides mirror the study guide.** A content slide names the study-guide blocks it comes from and copies their
+  formulas, structures, figures and tables verbatim; it condenses statements, never strengthens them.
 - **The format contracts are exact.** Each text carries its framework's notation and is assembly-ready as is; its
   assembled file must extract back to it byte for byte.
 - **Outward actions are the instructor's.** Never push, upload or publish anything. The publish decision records

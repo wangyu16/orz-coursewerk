@@ -162,7 +162,7 @@ test("[req.modules.manifest] the standard registry: a package without one runs e
   const p = copy(t);
   fs.rmSync(path.join(p.root, "private", "coursewerk", "modules.json"), { force: true });
   const std = readRegistry(p.root);
-  assert.equal(std.standard, true); assert.equal(std.modules.length, 9); assert.equal(std.modules.filter((m) => m.maturity === "stable").length, 8); // D54 added ms10-copying
+  assert.equal(std.standard, true); assert.equal(std.modules.length, 13); assert.equal(std.modules.filter((m) => m.maturity === "stable").length, 12); // D54 added ms10-copying; v1.1.0 ms11, ms12, ms14, ms15
   (fs.mkdirSync(path.dirname(path.join(p.root, "private", "coursewerk", "modules.json")), { recursive: true }), fs.writeFileSync)(path.join(p.root, "private", "coursewerk", "modules.json"), JSON.stringify({ schemaVersion: 1, __noStandard: true, standard: true, modules: std.modules.filter((m) => m.name !== "ms6-quotations") }));
   const fromFile = readRegistry(p.root);
   assert.equal(fromFile.__noStandard, undefined); assert.equal(fromFile.standard, undefined);

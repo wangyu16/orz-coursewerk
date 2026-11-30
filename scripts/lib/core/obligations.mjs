@@ -29,6 +29,7 @@
 //     `recordVerification`, which cleared on a module's name alone, is gone (R2 F9);
 //   - the instructor's confirmation (confirmUnits).
 // The agent cannot clear an obligation by saying so.
+import { inheritingSlideUnits } from "../verify/condense.mjs";
 import { GLANCE_KINDS } from "./change.mjs";
 import { seenKey, textIds } from "./authorship.mjs";
 import fs from "node:fs";
@@ -681,8 +682,10 @@ export function unreviewedKnowledge(root, reader) {
     const key = `${b.unit}|${readerKey(reviewedPassage(r.bundle?.prompt))}`, k = textOf.has(key) && readKnowledgeReview(r, textOf.get(key));
     if (k && k.ok && !k.unlocated.length) seen.add(key);
   }
-  // teaching and framing alike (audit F4): framing owes no link, but its knowledge claims are still read (best effort)
-  return units.filter((u) => u.judgment.includes("knowledge-based") && !seen.has(`${u.id}|${readerKey(u.text)}`)).map((u) => u.id);
+  // teaching and framing alike (audit F4): framing owes no link, but its knowledge claims are still read (best effort);
+  // a slide that mirrors its study-guide blocks and passed its condensation review is read through them (req.slides.inherit)
+  let mirrored = new Set(); try { mirrored = inheritingSlideUnits(root, reader, units, () => true); } catch { mirrored = new Set(); }
+  return units.filter((u) => u.judgment.includes("knowledge-based") && !seen.has(`${u.id}|${readerKey(u.text)}`) && !mirrored.has(u.id)).map((u) => u.id);
 }
 /** The record of a logged knowledge review, when it is the one the log binds whole (null otherwise). */
 function boundKnowledge(root, logged) {
@@ -1106,12 +1109,22 @@ export function coreObligations(root, reader, basis) {
   const reviews = currentReviewsAt(root, reader, units);
   const F = [];
   const ob = (kind, ids, what) => F.push(makeFinding({ module: "skeleton", kind, units: ids, statusClass: "obligation", route: "agent", basis, evidence: { type: "missing", what } }));
+  // slides that mirror the study guide (owner 2026-11-29; req.slides.inherit; verify/condense.mjs): a slide unit whose
+  // slide cites its blocks, copies their graphic units, passed its condensation review, and whose sources are themselves
+  // clear inherits their status — it owes no evidence, absolute review, re-verification or spine link of its own. Any
+  // doubt (an error included) leaves it owing what every unit owes.
+  const absOwed = (u) => !confirmationStands(acts, u, factHash(u.text)) && absoluteSentences(u.text).length > 0 && !reviewed.has(`${u.id}|${absolutesHash(u.text)}`);
+  const evOwed = (u) => needsEvidence(u) && !evidenceStands(root, u, units, acts, leads);
+  const reOwed = (u) => !!u.carried || !!u.owes || owedTargets(u, ctx).length > 0;
+  let inherit = new Set();
+  try { inherit = inheritingSlideUnits(root, reader, units, (u) => !absOwed(u) && !evOwed(u) && !reOwed(u)); } catch { inherit = new Set(); }
   for (const u of units) {
     const fh = factHash(u.text);
+    const inherits = inherit.has(u.id);
     // an absolute statement is reviewed by an agent that reads its context (D30; any unit, whatever its judgment kind)
-    if (!confirmationStands(acts, u, fh) && absoluteSentences(u.text).length && !reviewed.has(`${u.id}|${absolutesHash(u.text)}`))
+    if (!inherits && !confirmationStands(acts, u, fh) && absoluteSentences(u.text).length && !reviewed.has(`${u.id}|${absolutesHash(u.text)}`))
       ob("absolute-unreviewed", [u.id], `a context review of the absolute statement(s) in ${u.id} (${u.locator.deliverable}): node scripts/verify.mjs absolutes`);
-    if (needsEvidence(u) && !evidenceStands(root, u, units, acts, leads)) {
+    if (!inherits && needsEvidence(u) && !evidenceStands(root, u, units, acts, leads)) {
       ob("evidence-missing", [u.id], `admitted evidence for the facts stated in ${u.id} (${u.locator.deliverable})`);
       // the instructor confirmed these facts, but not this text (R6-K04): one question, to confirm it as it reads now
       if (acts.confirmedAny.has(`${u.id}|${fh}`) && (u.evidence || []).some((e) => e.type === "instructor-confirmation" && e.factHash === fh))
@@ -1122,14 +1135,16 @@ export function coreObligations(root, reader, basis) {
     // owed while the claim's sentence still reads as it did, and the old evidence no longer counts for it
     for (const c of owedChanges(u, acts))
       ob("instructor-change-owed", [u.id], `the change the instructor asked for in ${u.id} (${u.locator.deliverable}): "${c.choice}" — to the claim "${c.claimText.slice(0, 200)}"`);
-    if (u.role === "teaching" && !(u.spineNodes || []).length) ob("unit-unlinked", [u.id], `a spine link for ${u.id} (${u.locator.deliverable}, ${u.locator.section})`);
+    if (inherits && !(u.spineNodes || []).length) { /* an inheriting slide is linked through the blocks it cites */ }
+    else if (u.role === "teaching" && !(u.spineNodes || []).length) ob("unit-unlinked", [u.id], `a spine link for ${u.id} (${u.locator.deliverable}, ${u.locator.section})`);
     // a guide entry prescribes questions: it is what a question (and its answer) serves, not what a passage teaches
     // (redteam r1 C3-05: an off-spine paragraph linked only to a guide entry passed as linked)
     else if (u.role === "teaching" && !["question", "answer"].includes(u.form) && (u.spineNodes || []).every((n) => n.startsWith("guide.")))
       ob("unit-unlinked", [u.id], `a link to the objective or concept that ${u.id} (${u.locator.deliverable}, ${u.locator.section}) teaches: a guide entry is for questions`);
     const dangling = (u.spineNodes || []).filter((n) => !nodes.has(n));
     if (dangling.length) F.push(makeFinding({ module: "skeleton", kind: "unit-link-dangling", units: [u.id], statusClass: "defect", route: "agent", basis, evidence: { type: "rule", rule: "a unit links only to existing spine nodes", dangling } }));
-    if (u.carried) ob("carried-unverified", [u.id], `re-verification of ${u.id} in ${u.carried.scope} version ${u.carried.version}`);
+    if (inherits) { /* its sources are clear: it re-verifies with them */ }
+    else if (u.carried) ob("carried-unverified", [u.id], `re-verification of ${u.id} in ${u.carried.scope} version ${u.carried.version}`);
     else {
       const moved = [...new Set([...owedTargets(u, ctx), ...(u.owes?.targets || [])])];
       if (moved.length || u.owes) {

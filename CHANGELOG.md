@@ -1,5 +1,65 @@
 # Coursewerk changelog
 
+## Unreleased
+
+Owner 2026-11-29 (design note `design/2026-11-29-light-check-slides-plotly.md`, parts A and B; all ten questions as
+recommended, except: copyright is a warning, never a gate). Minor version: a second check level and new checks, all
+additive; nothing a package relied on weakens (an existing course stays thorough).
+
+- **Two check levels: light ("publishable now") and thorough** (`req.level.course-setting`, `req.level.light-holds`).
+  `coursewerk.mjs check-level --set light|thorough` sets the course's level in the instructor's words (logged; the file's
+  `checkLevel` only mirrors it). Without their word, a new course is light (its decision log starts with the harness's
+  `new-course` record: `site_import.mjs` for a site with no log, `init_output_git.mjs` for a new local package) and every
+  course with a history stays thorough. `gate.mjs --level` checks one run at either level. The same checks run at both;
+  at the light level only the record's integrity holds Publish (a log that does not verify, a lowered setting, a record
+  edited by hand, a module that wrote the package or could not run, a dispatch the log does not vouch for). The
+  confidence obligations are counted as owed for the thorough check — suspended, never waived — and a chapter publishes
+  without its plan's approval; the publish decision records the level and the unapproved plans.
+- **Copyright, by positive provenance — a warning, never a gate** (`req.light.copyright`, `req.light.copyright-digest`).
+  New module ms14-copyright (question-only, both levels, every licence and profile): R1 a figure a page shows needs a
+  cleared provenance record or its description (`<asset>.about.json`: a credit and licence `original`, or a licence with
+  its source; a description that disagrees with the record is the agent's to reconcile); R2 media loaded from elsewhere;
+  R3 a `.plot.svg`'s data (`orz.data`); R4 quotations attributed in place, at most 150 words unless a licence is named
+  (callouts, the plan's misconceptions and a speaker's words are not quotations); R5 an adapted source's rights basis
+  and attribution; R6 ATTRIBUTION.md as generated. Each instructor item is one digest question — I made it / Here is the
+  source / Remove it / Later, in their words, never grouped; every answer but Later is owed to the agent. Nothing holds
+  Alembic's Publish or `publish`/`pack` on it.
+- **Organization and a quick quality pass** (`req.light.organization`, `req.light.block-ids`, `req.light.quality`). New
+  module ms15-quick-quality (advisory notes for the agent): every study-guide `##` section carries an FC-02 block id
+  (`scripts/block_ids.mjs --mint` adds the missing ones, changing nothing else), an asset one chapter shows sits in its
+  folder, and no page is empty, holds placeholder text or a starter section unchanged (the starters' sections ship as
+  `templates/starter-sections.json`). Advisory notes are never raised as open questions at publish.
+- **The quick read** (`req.light.glance`). `verify.mjs glance` reads up to 6 sections a chapter (the first of each page,
+  then seeded picks; a section read unchanged is skipped) for obvious slips, one call each; each note is a digest
+  question (Apply the suggestion / Keep it / Later) while its section is unchanged. It clears nothing. Coverage:
+  `private/coursewerk/checks/glance-coverage.json`.
+- **The check report** (`req.light.report`). `gate.mjs --report` appends a record to `private/coursewerk/checks/<yyyy-mm>.jsonl`
+  and rewrites `checks/LATEST.md` (the headline, copyright, organization, quality, what the thorough check owes);
+  `CHECKED.json` gains `level`, top and per page. The two ready-made tasks bring it to Alembic.
+- **Site type definition 1.0.0-dev.4: two ready-made tasks** (`req.sitetype.check-tasks`), *Quick check (publishable
+  now)* and *Thorough check*, each naming its level; the update stays the only offered task.
+- **Slides mirror the study guide** (`req.slides.provenance`, `req.slides.fidelity`). A content slide names its study-guide
+  blocks in one line after its marker (`<!-- from: blk-… -->`) and copies their graphic units verbatim. New module
+  ms11-slide-fidelity (deterministic): every formula, equation, `\ce{}`, SMILES string, figure and table on a slide is
+  in the blocks it cites (M0 light normalization — never `\cdot` for `\times`, never a space inside `\ce{}` —, M1 the
+  same MathML, M2 part of a source formula); a mismatch is a defect naming the slide and the nearest source formula (it
+  holds the thorough check), an id that resolves to nothing a defect, a number the sources do not hold a note. A deck
+  without `from:` lines is noted once and compared with the whole study guide (notes, not defects).
+- **Slides inherit their sources' status** (`req.slides.inherit`). `verify.mjs condense` reads each citing slide's bullets
+  against its blocks (ten slides a call, formulas as placeholders). A slide that cites resolving blocks, copies their
+  graphic units, passed that review and whose sources are clear owes no evidence, absolute review, re-verification or
+  spine link of its own; anything else falls back to what every unit owes.
+- **The slide style** (`req.slides.style`). New module ms12-slide-style (advisory): twelve rules from orz-slides' layout
+  grammar and capacity table (title words, bullets per box, bullet length, nesting, box words, one idea, a stacked
+  graphic, an empty box, an unsized image, table size, an overflow estimate, a monotone deck). Defaults in
+  `skills/courseguide-standards/slide-style.json` (6 bullets, 12 words, 8-word titles, 2 sources); a course sets its own
+  with `coursewerk.mjs slide-style --set k=v` in the instructor's words.
+- **The skill** (`skills/courseguide-standards`, `docs/authoring-guidelines.md`, `format-contracts/deliverables.md`): block
+  ids on every study-guide section; slides copy graphic units verbatim, condense statements, cite their blocks; the
+  style guide.
+- **orz-markdown ≥ 2.10.0** in `package.json` (the slide checks read sections with `splitBlocks`, ≥ 2.8).
+- A module added to the standard registry later (`since`) is added to an older package registry, never counted as dropped.
+
 ## v1.0.9 (2026-11-28)
 
 - **Site type definition 1.0.0-dev.3: Course number and Term in the course details** (owner 2026-11-28; family

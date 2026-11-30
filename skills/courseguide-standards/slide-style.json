@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "description": "The shipped defaults of the slide style check (ms12-slide-style; owner 2026-11-29, Q10). Every limit is advisory. A course may override any of them in private/coursewerk/coursewerk.json \"slideStyle\", set by the instructor: node scripts/coursewerk.mjs slide-style --set key=value --words \"…\". Capacities follow orz-slides' layout grammar and its capacity table at 1280x720 in the tightest theme.",
+  "titleWords": 8,
+  "maxBullets": 6,
+  "bulletWords": 12,
+  "sentenceWords": 20,
+  "maxDepth": 1,
+  "boxWordsBody": 110,
+  "boxWordsColumn": 50,
+  "maxSources": 2,
+  "stackedBullets": 3,
+  "maxRows": 6,
+  "maxCols": 5,
+  "minScale": 0.85,
+  "monotone": 0.8,
+  "capacity": { "body": 8, "column": 4, "side": 4, "cell": 3 }
+}

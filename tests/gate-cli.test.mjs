@@ -29,7 +29,7 @@ test("[req.gate.log-verified] the gate checks the decision log on every run of t
   let r = gate(root);
   assert.equal(r.status, 1);
   assert.deepEqual(logKinds(r.report), ["skeleton/log-unverifiable"]);
-  assert.equal(r.report.wiring.modulesRan.length, 9, "a package without a registry runs the standard modules (eight stable, one trial; D54 added ms10-copying)");
+  assert.equal(r.report.wiring.modulesRan.length, 13, "a package without a registry runs the standard modules (twelve stable, one trial; D54 added ms10-copying; v1.1.0 ms11, ms12, ms14, ms15)");
 
   // a committed log, then an append through the documented record writer: the package can publish
   git(root, "init", "-q"); git(root, "config", "user.name", "T"); git(root, "config", "user.email", "t@example.invalid");
@@ -82,5 +82,7 @@ test("[req.modules.profiles] [req.ms2.two-profiles] the gate takes the use profi
 
 test("[req.findings.routing] the gate lists the questions routed to the agent, not only their count (P11 wiring sweep)", () => {
   const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "scripts", "gate.mjs"), "utf8");
-  assert.match(src, /forYou: openQuestions\.filter\(\(f\) => f\.route === "agent"\)/);
+  assert.match(src, /forYou: openQuestions\.filter\(\(f\) => f\.route === "agent"/);
+  // the agent's advisory notes (owner 2026-11-29) are listed by kind, with a count and the first few
+  assert.match(src, /advisory: Object\.fromEntries/);
 });

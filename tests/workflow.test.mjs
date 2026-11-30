@@ -33,7 +33,8 @@ function copy(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const root = path.join(dir, "pkg");
   fs.cpSync(C2, root, { recursive: true }); fs.cpSync(INPUTS, path.join(dir, "inputs"), { recursive: true });
-  for (const a of [["init", "-q"], ["config", "user.name", "T"], ["config", "user.email", "t@example.invalid"], ["add", "-A"], ["commit", "-q", "-m", "c2"]]) git(root, ...a);
+  // no background `git gc --auto` after a commit: it rewrites refs while a gate run watches the tree (package-changed-during-run)
+  for (const a of [["init", "-q"], ["config", "user.name", "T"], ["config", "user.email", "t@example.invalid"], ["config", "gc.auto", "0"], ["add", "-A"], ["commit", "-q", "-m", "c2"]]) git(root, ...a);
   return { root, inputs: path.join(dir, "inputs"), out: path.join(dir, "out"), reader: liveReader(root), commit: () => { git(root, "add", "-A"); git(root, "commit", "-q", "-m", "step"); } };
 }
 const cli = (...a) => spawnSync(process.execPath, [path.join(REPO, "scripts", "coursewerk.mjs"), ...a], { encoding: "utf8" });

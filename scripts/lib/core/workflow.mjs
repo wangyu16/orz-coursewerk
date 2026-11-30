@@ -18,6 +18,7 @@ import { currentVersion, versionOpenedAt } from "./versions.mjs";
 import { answeredBases, basisOf, isAnswered } from "./digest.mjs";
 import { deliverablesOf, readSidecar } from "./units_index.mjs";
 import { hasVisibleWords } from "../records/words.mjs";
+import { ADVISORY_KINDS } from "./check_level.mjs";
 
 /** Unit id → { deliverable, contentHash }, from the unit sidecars. */
 export function unitInfoOf(root, reader) {
@@ -118,20 +119,23 @@ export function eligibility(root, reader, gateResult, unitDeliverable, { without
   const blocking = gateResult.gate.blocking.filter((f) => !(withoutReview && REVIEW_OWED.includes(f.kind)));
   const packageWide = blocking.filter((f) => chapterOfFinding(f, unitDeliverable) === null);
   const out = {};
+  // the light level (owner 2026-11-29, Q6; core/check_level.mjs): a chapter publishes without its plan's approval, in any
+  // state; only the record's integrity holds (the gate result's blocking is already that). Said in the decision.
+  const light = gateResult.level === "light";
   for (const [ch, s] of Object.entries(states)) {
     const why = [];
-    if (s.state !== "PACKAGE") why.push(`it is in ${s.state}`);
-    if (!s.approved) why.push(`its spine approval is not valid (${approvals[ch]?.change?.kind || "unapproved"})`);
+    if (!light && s.state !== "PACKAGE") why.push(`it is in ${s.state}`);
+    if (!light && !s.approved) why.push(`its spine approval is not valid (${approvals[ch]?.change?.kind || "unapproved"})`);
     const mine = blocking.filter((f) => { const c = chapterOfFinding(f, unitDeliverable); return c === ch || (Array.isArray(c) && c.includes(ch)); });
     if (mine.length) why.push(`${mine.length} open defect(s) or obligation(s) of its own (${[...new Set(mine.map((f) => f.kind))].slice(0, 4).join(", ")})`);
     if (packageWide.length) why.push(`${packageWide.length} open package-wide defect(s) or obligation(s) (${[...new Set(packageWide.map((f) => f.kind))].slice(0, 4).join(", ")})`);
-    out[ch] = { publishable: !why.length, why, state: s.state, version: s.version };
+    out[ch] = { publishable: !why.length, why, state: s.state, version: s.version, ...(light && !s.approved ? { unapproved: true } : {}) };
   }
   return { chapters: out, course: { publishable: !!approvals.course?.valid, why: approvals.course?.valid ? [] : [`the course map is not approved (${approvals.course?.change?.kind || "unapproved"})`] } };
 }
 
 // ---- the publish decision (M6) ------------------------------------------------------------------------------------
-const VOLATILE = (rel) => rel === "private/coursewerk/LOG.jsonl" || rel.startsWith("private/coursewerk/publish/") || rel === "private/coursewerk/FINDINGS.json" || rel.startsWith("private/coursewerk/digest/") || rel.startsWith(".git/") || rel === ".git";
+const VOLATILE = (rel) => rel === "private/coursewerk/LOG.jsonl" || rel.startsWith("private/coursewerk/publish/") || rel.startsWith("private/coursewerk/checks/") || rel === "private/coursewerk/FINDINGS.json" || rel.startsWith("private/coursewerk/digest/") || rel.startsWith(".git/") || rel === ".git";
 /** The content a publish binds: every package file except the records that change because of the publish itself. */
 export function publishContentHash(root) {
   const files = [];
@@ -172,14 +176,17 @@ export function publishDecision(root, reader, { gateResult, unitInfo, instructor
   // notes carried over from earlier Coursewerk (req.gate.carried-over) were settled by the instructor's carry-over act:
   // the publish record counts them, labelled so, rather than raising each again
   const carriedNotes = gateResult.gate.questions.filter((f) => f.evidence?.carriedOver).length;
-  const openQuestions = gateResult.gate.questions.filter((f) => !f.evidence?.carriedOver && !isAnswered(answered, f, unitHash)).map((f) => ({ id: f.id, module: f.module, kind: f.kind, units: f.units, question: f.evidence?.note || f.evidence?.what || f.evidence?.rule || f.kind }));
+  // the agent's advisory notes (organization, style, quick quality) are its own work, never raised at publish
+  const openQuestions = gateResult.gate.questions.filter((f) => !f.evidence?.carriedOver && !ADVISORY_KINDS.has(f.kind) && !isAnswered(answered, f, unitHash)).map((f) => ({ id: f.id, module: f.module, kind: f.kind, units: f.units, question: f.evidence?.note || f.evidence?.what || f.evidence?.rule || f.kind }));
   if (openQuestions.length && !overQuestions) {
     const e = new Error(`${openQuestions.length} open question(s) to raise with the instructor before publishing; they do not block — if the instructor still wants to publish, publish over them in their words`);
     e.openQuestions = openQuestions; throw e;
   }
   const payload = {
     profile: gateResult.profile, contentHash: publishContentHash(root), gateBasis: gateResult.basis,
-    chapters: included.map((c) => ({ chapter: c, version: el.chapters[c].version, approval: approvalOf(scope(c)) })),
+    // the level the decision was made at (light: quick-checked, not verified; a chapter's plan may be unapproved)
+    ...(gateResult.level === "light" ? { level: "light", owedForThorough: gateResult.light?.suspended || {} } : {}),
+    chapters: included.map((c) => ({ chapter: c, version: el.chapters[c].version, approval: approvalOf(scope(c)), ...(el.chapters[c].unapproved ? { unapproved: true, state: el.chapters[c].state } : {}) })),
     course: el.course.publishable ? { approval: approvalOf("course") } : null,
     excluded: asked.filter((c) => !included.includes(c) && !drafts.includes(c)).map((c) => ({ chapter: c, why: el.chapters[c].why })),
     drafts: drafts.map((c) => ({ chapter: c, note: "a draft: outside the package promises, private use only" })),

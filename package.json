@@ -40,7 +40,7 @@
     "gate": "node scripts/gate.mjs --root package"
   },
   "dependencies": {
-    "orz-markdown": "^2.4.0",
+    "orz-markdown": "^2.10.0",
     "orz-mdhtml": "^1.0.1",
     "orz-paged": "^1.0.0",
     "orz-slides": "^1.0.0"

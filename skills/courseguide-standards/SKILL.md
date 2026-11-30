@@ -50,13 +50,12 @@ Ordered sections (exact skeleton):
 2. **Chapter Learning Objectives** — a `:::success` container titled `**Chapter Learning Objectives**` + a bullet list (one bullet per objective). The box stays teaching and owes a spine link (the title-case title reads as a name, and an objective may state a value): link it with `units.mjs link` to the objectives it lists.
 3. **`## Chapter Logic`** — 2–4 sentences of the chapter's conceptual arc + ONE mermaid flowchart (full ```mermaid``` / `{{mermaid}}` form, not `{{mm}}`) followed by a visible, substantive `**Visual description:**` + an optional `:::warning` for a model boundary. Every other Mermaid/chart block needs the same visible alternative (`**Data summary:**` for charts).
 4. **Sections**, one per textbook section, IN ORDER:
-   - `## N.M <Section Title>` — the H2 section heading **MAY** carry a stable block ID marker
-     appended to it: `## N.M <Section Title>{{attrs[#blk-a1b2c3d4]}}`, where the id is
-     `#blk-` + 8+ lowercase base36 characters (`[0-9a-z]`), unique within the file. These block
-     ids are **optional but recommended**: they are durable citation/provenance anchors that
-     survive later edits (Alembic and citations resolve to them), so a link to a section keeps
-     pointing at the same content even after the prose around it changes. Omit them and the
-     section still works; add them and the section becomes stably citable.
+   - `## N.M <Section Title>{{attrs[#blk-a1b2c3d4]}}` — every H2 section heading **carries** a stable
+     block id (family FC-02; owner 2026-11-29): `#blk-` + 8 or more lowercase base36 characters (`[0-9a-z]`),
+     unique within the file, never changed once written. The slides cite these ids (`<!-- from: blk-… -->`,
+     §2), and Alembic keeps them as the section's permalink. Write them as you write the section, or add the
+     missing ones with `node scripts/block_ids.mjs --root <pkg> --mint` (inside your units session); the light
+     check notes a section without one (`org-block-id-missing`).
    - a `:::success` `**Learning Objectives**` container with the section's sub-objectives,
    - prose explaining the concepts along the logic, with figures (`![alt](../assets/..)` + caption), tables, inline `{{smiles}}`/`$\ce{}$` as needed,
    - worked example(s) in `:::: tabs` → `::: tab Problem` / `::: tab Solution`,
@@ -111,13 +110,45 @@ preview — you author the text, never the HTML).
 - **Content slide:** a plain `<!-- slide -->` marker followed by `## H2` as the slide title, then
   short scannable bullets or one figure + caption.
 - **Closing slide:** `<!-- slide template=closing -->`.
+- **Slides mirror the study guide (binding; owner 2026-11-29).** Write the deck **from** the study guide's
+  sections, after the study guide exists:
+  - **Copy every graphic unit byte for byte, never retype it:** display and inline math, `\ce{}`, `{{smiles}}`,
+    `{{chart}}`, `{{mermaid}}`, images (the same `../assets/…` path; only the `=W` size may differ) and table
+    rows (a subset of rows in source order is fine; never a subset of columns). A formula on a slide that
+    differs from its source by one character is a defect (`slide-formula-unsourced`, ms11), named with the
+    nearest source formula: recopy it.
+  - **Condense statements to bullets:** shorter, never stronger; add no claim, number or name the section does
+    not have. A cheap blind review checks each bullet against its source (`verify.mjs condense`).
+  - **Each content slide names its sources** in ONE comment line directly after its marker:
+    ```
+    <!-- slide main-side -->
+    <!-- from: blk-a1b2c3d4 blk-e5f6g7h8 -->
+    ## Le Chatelier: adding a reactant
+    ```
+    The ids are the study guide's section ids (another declared document's: `<path>#blk-…`). Framing slides
+    (title, outline, section, closing) and the learning-objectives slide cite none. The line does not print.
+  - A slide that cites resolving blocks, copies their graphic units and passes the condensation review
+    **inherits its sources' status**: it owes no evidence, absolute review, re-verification or spine link of
+    its own. Any other slide owes what every unit owes.
+- **Reuse ONLY the study guide's `../assets/` figures** (same relative paths); introduce no new
+  graphics.
+- **The slide style (advisory; the course may change the limits: `coursewerk.mjs slide-style`).** Defaults in
+  `skills/courseguide-standards/slide-style.json`; the style check (ms12) notes a slide past them:
+  - **One idea per slide**, with a title of **8 words or fewer** that states the idea; a slide cites at most
+    **2** source blocks and has no `###` sub-heading. If it carries two ideas, split it.
+  - At most about **6 bullets** a box (fewer where the box is small: a `2col`/`3col` column or a `main-side`
+    side holds 4, a `quad` cell 3, a single box 8), each about **12 words** or fewer (past 20 it is a sentence,
+    not a bullet), at most one level of nesting; a single box about 110 words, a column about 50.
+  - A graphic with text goes in a split layout (`main-side`, or `2col` with the graphic in its own box), never
+    stacked over three or more bullets in one box. Comparisons use `2col`; four parallel items `quad`; steps a
+    `step` reveal. Fill every declared box; vary the layouts across the deck (not every slide the single box).
+  - Size every image (`=640x`); keep tables to 6 rows and 5 columns; keep a box's content within what it holds
+    (the check estimates it; `orz-slides inspect --layout` is the authority where a browser runs).
 - **ONE CONCEPT PER SLIDE (binding).** Each slide presents a single concept / subtopic / worked
   idea. If a slide would carry two ideas, or its text overflows, **SPLIT it into two (or more)
   slides**. Keep on-slide text scannable: a short title, a few short bullets or one figure + a
   caption — not paragraphs. A crowded slide is a defect; prefer more, lighter slides (the exemplar
   runs ~1.5–2× as many slides as a naive deck).
-- **Reuse ONLY the study guide's `../assets/` figures** (same relative paths); introduce no new
-  graphics.
 - **Sequence:** title → objectives → a **`template=outline` roadmap** of the sections/topics → a
   chapter-logic slide → for each section (a `template=section` divider + one slide per concept + **at least
   one worked EXAMPLE QUESTION**: a question slide, then its solution via a `step` reveal or a follow-up
@@ -151,15 +182,19 @@ ratio: 16:9
 - Kinetic-molecular theory explains *why*
 
 <!-- slide -->
+<!-- from: blk-5h2k8q1z -->
 ## The Ideal Gas Law
 - $PV = nRT$ links all four state variables
 - Solve for any one given the other three
 - $R = 0.082057\ \text{L·atm·mol}^{-1}\text{K}^{-1}$
 
-<!-- slide -->
+<!-- slide main-side -->
+<!-- from: blk-5h2k8q1z -->
 ## Molar Volume at STP
-![Molar volume of an ideal gas](../assets/molar-volume.svg)
-One mole of an ideal gas occupies 22.4 L at STP.
+<!-- @main -->
+![Molar volume of an ideal gas](../assets/gases/molar-volume.svg =560x)
+<!-- @side -->
+- One mole of an ideal gas: 22.4 L at STP
 
 <!-- slide template=closing -->
 # One thread: state variables never move alone

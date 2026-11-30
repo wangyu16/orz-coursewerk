@@ -142,6 +142,16 @@ For everything else (what Coursewerk promises, whose acts are whose, the rules t
 5. **To keep working after a push,** pull again and import again (step 1). Do not run the import twice without
    a pull in between; it will refuse.
 
+## The check level and the report
+
+A course is checked at its level (`assistant/PROCEDURE.md`, "Check levels"): **light** ("publishable now": only the
+record's integrity holds; what the thorough check owes is counted, never waived) or **thorough**. A new course is light
+until the instructor chooses; a task may name the level for its job (`gate.mjs --level light|thorough`). Copyright is a
+warning at both levels: each item goes to the instructor as a question through the hand-in, and nothing you do holds
+Publish on it. Before finishing a job that checked the course, write the report: `node assistant/scripts/gate.mjs --root
+work --level <the level> --report`, and start your last message with its headline (`work/private/coursewerk/checks/LATEST.md`,
+first line). The report travels with the hand-back; never edit an earlier line of `checks/*.jsonl`.
+
 ## What stays the instructor's
 
 Everything `COURSEWERK.md` calls the instructor's act stays the instructor's in a job: approvals, steering, answers,

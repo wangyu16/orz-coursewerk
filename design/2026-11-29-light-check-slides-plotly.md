@@ -1,6 +1,8 @@
 # Design note: the light check, slides that mirror the study guide, and Plotly figures
 
-**Status:** design only, nothing implemented. Written 2026-11-29 for three changes the owner approved that day.
+**Status:** written 2026-11-29 for three changes the owner approved that day. **A and B implemented in Coursewerk v1.1.0
+(branch `feat/light-check-slides`); C (Plotly) is a later slice.** The owner's answers (2026-11-29) are below and override
+the text where they differ.
 **Branch:** `design/light-check-slides-plotly`. **Coursewerk base:** v1.0.9 (`4067ee3`), site type `1.0.0-dev.3`.
 **Boundary (family CLAUDE.md §8, FD-09/FD-10, FC-16 v1 §10):** everything here about content is Coursewerk's.
 Alembic only runs what Coursewerk hands it. §6 lists the few mechanism items Alembic would have to add. Each one
@@ -8,13 +10,49 @@ needs an owner decision (§9).
 
 Paths are relative to `coursewerk/` unless they start with `../`. Line numbers are as of `4067ee3`.
 
+## Owner decisions (2026-11-29)
+
+All ten questions (§9) answered **as recommended**, except the publish gate:
+- **Q1, Q2 — copyright is a WARNING, not a gate.** The light check reports copyright findings (the report, and one digest
+  question per item with the answers *I made it* / *Here is the source* / *Remove it* / *Later*). **Nothing blocks
+  Alembic's Publish or Coursewerk's own `publish`/`pack` on copyright.** Alembic's Publish keeps no content gate (owner
+  ruling 2026-10-30, reaffirmed): §6 M1 is not built, SITE-TYPE-CONTRACT §7 and FC-16 v1 are unchanged. Every place
+  below that says "gate", "blocking", "holds Publish" or "obligation" of the A.1 rules reads "warning" (a question).
+- Q3 new courses default to light, existing ones stay thorough. Q4 the copyright check applies to every licence and
+  both profiles. Q5 attributed quotations of up to 150 words pass. Q6 at the light level a chapter publishes without its
+  plan's approval, and organization findings are advisory. Q7 Plotly rendering waits for Chromium in the job image (C,
+  later). Q8 `.about.json` `licence: "original"` marks the course's own figure. Q9 opaque white plot backgrounds (C).
+  Q10 slide style defaults 6 bullets, 12 words a bullet, 8-word titles, 2 sources a slide, configurable per course.
+
+**How v1.1.0 implements it (where it differs from the text below, the implementation's reasons):**
+- The A.1 rules R1–R6 are module **ms14-copyright**, question-only (`mayBlock: false`), at both levels, both profiles.
+  R7 (copied prose) stays ms6/ms10's and runs where a pinned corpus is present; the report says "not run" otherwise.
+  Route digest for what only the instructor can settle (an unrecorded figure, a plot's data, a quotation, an adapted
+  source); route agent for what is the agent's (remote media, a description that disagrees with the provenance record,
+  a stale ATTRIBUTION.md). Every rights answer but *Later* is owed to the agent (it records the source or removes the item).
+- The organization and deterministic quality rules are module **ms15-quick-quality** (advisory notes for the agent).
+- **What holds at the light level:** only the record's integrity (a log that does not verify, a setting lowered, a record
+  edited by hand, a module that wrote the package or could not run, a dispatch the log does not vouch for). A publish
+  decision is written into the decision log, so a log the harness cannot trust holds it at either level. Every other
+  defect and obligation is advisory or counted as owed for the thorough check.
+- **New course:** the level's default is decided by the decision log, so a file edit can never lower it: a log whose first
+  record is the harness's `new-course` record (written by `site_import.mjs` when a site arrives with no log, and by
+  `init_output_git.mjs` for a new local package with no material) is light; every other course is thorough.
+- **B:** `slide-source-changed` is read from the condensation review's record (it binds the cited blocks' text) rather
+  than a `sources` mirror in the unit records: unit records change only through their tools, and the review is what a
+  source change invalidates. An inheriting slide needs no spine link of its own (it is covered through the blocks it
+  cites) instead of copying the source units' links. A deck whose slides carry no `from:` lines is noted once, and its
+  slides are still compared with the chapter's whole study guide (a mismatch there is a note, not a defect). The style
+  check gives one note per slide listing its rule codes. Fidelity defects block the thorough check; at the light level
+  they are the agent's to fix.
+
 ---
 
 ## 0. Summary
 
 | | What changes | Credits | Blocks? |
 |---|---|---|---|
-| **A. Light check ("publishable now")** | A second check level beside the thorough gate. It has three parts: a **copyright gate** (deterministic), an **organization check** (deterministic), and a **quick quality pass** (deterministic, plus a small sampled AI read). It writes a short report. | about 3–5 % of a thorough run per chapter (§2.7) | Only the copyright gate. Whether it blocks Alembic's Publish itself is owner question Q1. |
+| **A. Light check ("publishable now")** | A second check level beside the thorough gate. It has three parts: a **copyright gate** (deterministic), an **organization check** (deterministic), and a **quick quality pass** (deterministic, plus a small sampled AI read). It writes a short report. | about 3–5 % of a thorough run per chapter (§2.7) | Only the record's integrity. Copyright is a warning, never a gate (owner 2026-11-29, Q1). |
 | **B. Slides mirror the study guide** | Every content slide names the study-guide blocks it comes from. A deterministic **fidelity check** confirms that every formula, equation, SMILES string, figure and table on a slide appears verbatim in those blocks. Slides inherit their knowledge status, so they get no knowledge gate, only a cheap condensation check. A **style guide** comes with a deterministic **style check** whose limits can be configured. | fidelity and style: 0. Condensation: about 1 call per 10 slides | Fidelity mismatches are defects routed to the agent. Style findings are advisory. |
 | **C. Plotly figures as assets** | One file per figure, `assets/<unit>/<name>.plot.svg`. It is the SVG picture with its Plotly source embedded, in the envelope Alembic already defines for `.plot.svg`. There is one house template derived from `light-neat-3`. A deterministic drift check runs everywhere, and a re-render check runs wherever a renderer is available. | 0 | Drift is a defect routed to the agent. |
 
@@ -121,7 +159,7 @@ Coursewerk promises"); any content check in Alembic; and the other illustration 
 - **Orthogonal to `usageProfile`.** Light and thorough apply to public and private courses alike. The copyright gate
   runs in both, because a website is public whatever the profile says (Q4). Today ms2 runs only in public courses.
 
-### 2.3 A.1 The copyright gate (blocking, deterministic, no credits)
+### 2.3 A.1 The copyright check (a warning, deterministic, no credits; owner 2026-11-29: never a gate)
 
 **Principle: positive provenance.** Every borrowed thing a published page shows must name its source and licence,
 or be marked original. The gate never judges whether a licence is *adequate*; that remains the thorough check's
@@ -170,9 +208,9 @@ The report (§2.6) lists the same items with a one-line fix each, and says they 
 asset's description in the workspace. Quotes are listed with the passage start: "Add a source line under the
 quotation or remove the quote marks."
 
-**Blocking semantics.** In Coursewerk, every R-finding is an **obligation** that blocks `coursewerk.mjs publish` and
-`pack` at both levels. It is a blocker the agent cannot clear by itself (route `interrupt`, reason `rights-blocker`,
-which already exists in `scripts/modules/manifest.mjs:12`). Holding **Alembic's** Publish needs §6 item M1 (Q1).
+**Semantics (owner 2026-11-29: a warning, not a gate).** Every R-finding is a **question**: it blocks nothing — not
+`coursewerk.mjs publish`, not `pack`, not Alembic's Publish — at either level. *Superseded:* the earlier text made
+each an obligation routed as a rights interrupt and proposed §6 M1 to hold Alembic's Publish; neither is done.
 
 ### 2.4 A.2 Organization (deterministic, no credits)
 
@@ -767,6 +805,9 @@ adjustments. P5 is last because it touches the core obligations.
 ---
 
 ## 9. Open questions for the owner
+
+*Answered 2026-11-29 (see "Owner decisions" at the top): Q1 and Q2 — copyright is a warning, never a gate, and
+Alembic's Publish stays gate-free (M1 is not built); Q3–Q10 as recommended.*
 
 1. **Q1: Alembic Publish gate.** The 2026-10-30 ruling says Alembic has no Publish gate and the person may publish
    freely. A.1 "blocks Publish". Choose one:

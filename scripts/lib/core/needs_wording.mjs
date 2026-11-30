@@ -499,6 +499,28 @@ export function wordEntry(e, ctx = {}) {
       const ch = /chapter (\S+) has no real photograph/.exec(note)?.[1];
       return out({ text: `${ch ? `The chapter “${ctx.titles?.get?.(ch) || words(ch)}”` : "A chapter"} has no real photograph. Suggestion: add a photograph you have the rights to use, or say why the chapter does without one.`, detail: "" });
     }
+    // copyright warnings (owner 2026-11-29; ms14-copyright): one question per item, never grouped, never a hold. The
+    // figure is named by its file name (what the instructor sees in the workspace), the place as they see it
+    case "rights-asset-unrecorded": case "rights-plot-data-unrecorded": {
+      const name = String(ev.asset || "").split("/").pop(), pages = [...new Set((ev.pages || [ev.file]).filter(Boolean).map((p) => placeOf(p, ctx)))];
+      const on = pages.length ? ` on ${pages.slice(0, 3).join(", ")}${pages.length > 3 ? ` and ${pages.length - 3} more` : ""}` : "";
+      const what = e.kind === "rights-plot-data-unrecorded" ? `The data plotted in the figure “${name}”${on} has no recorded origin` : `The figure “${name}”${on} has no source or licence recorded`;
+      return out({ text: `${what}. Did you make it, or where is it from?`, detail: [ev.shows ? `It shows: “${plainText(ev.shows)}”` : "", "“I made it” records it as the course's own work, credited to you. “Here is the source”: give the source (a link or the book), the author and its licence. “Remove it” takes it off the page. You can also fill in the figure's description in the workspace yourself. This is a warning: publishing is not held."].filter(Boolean).join("\n") });
+    }
+    case "rights-quote-unattributed": case "rights-quote-long": {
+      const q = show("The quotation in full", ev.quote, 140);
+      const text = e.kind === "rights-quote-long" ? `${inPlace(w)}, the quotation ${q} is ${ev.words} words long, more than the 150 a short quotation may have, and names no licence. Shorten it, or say under which licence it may be used in full?`
+        : `${inPlace(w)}, the quotation ${q} has no source. Who said or wrote it, or are these the course's own words?`;
+      return out({ text, detail: "“I made it”: the words are the course's own (the quote marks go). “Here is the source”: give the author and the work, and the licence if the quotation is long. “Remove it” takes the quotation out. This is a warning: publishing is not held." });
+    }
+    case "rights-source-unrecorded":
+      return out({ text: `${capital(sentence(fi(note)))} Where may it be adapted from, and under which licence?`, detail: "“Here is the source”: give its licence and how it is to be credited. “Remove it” takes the adapted text out. This is a warning: publishing is not held." });
+    case "glance-note": {
+      // the quick read's note (light check, A.3): a likely slip a teacher would fix at once, with the reader's suggestion
+      const q = show("The text in full", ev.quote, 140), sg = ev.suggestion ? offPage("The suggestion in full", ev.suggestion, 160, lightText, true) : "";
+      return out({ text: `${inPlace(w)}, a quick read flagged ${q}: ${rv(firstSentence(note))}${sg ? ` Suggestion: ${sg}.` : ""}`,
+        detail: "A quick read of a sample of the course, not a verification: it checks only for obvious slips.", ...(sg ? { choices: MOVE_CHOICES } : {}) });
+    }
     case "carrier-build-failed":
       return out({ text: `A preview could not be built — ${sentence(fi(note.replace(/^the carrier preview did not build:\s*/, "")))} Suggestion: let the assistant fix it, or say what to change.`, detail: "" });
     default: {

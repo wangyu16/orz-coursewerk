@@ -39,6 +39,15 @@ need that version:
   packages, such as Alembic's assistant job, must move to v1.0.5 before any compact record is written, and must
   not go back to an earlier one for those packages.
 
+- **Check levels and the slides' provenance** (v1.1.0, `req.level.*`, `req.slides.*`): a package checked by v1.1.0 may
+  hold `private/coursewerk/checks/` (the check report: `<yyyy-mm>.jsonl`, appended, and `LATEST.md`),
+  `checks/glance-coverage.json`, verification records of the kinds `glance` and `condense`, a `check-level` or
+  `slide-style` steering act and a `new-course` intake record in the decision log. Earlier versions read the log and
+  the records as before (they ignore the new kinds and the checks folder; the log still verifies), but they check at
+  the thorough level only, and they do not let a slide inherit its sources' status: such a slide owes its own evidence
+  and reviews again under them (fail closed). The job release needs orz-markdown 2.10 or later (`splitBlocks`, ≥ 2.8);
+  `package.json` says so.
+
 ## The contract with Alembic (FC-16 v1)
 Coursewerk is hosted by Alembic under the orz family's contract **FC-16 v1, the Coursewerk ↔ Alembic hosting
 contract**: [`docs/FC-16-v1.md`](https://github.com/wangyu16/orz-family/blob/main/docs/FC-16-v1.md) in the orz-family
@@ -57,7 +66,8 @@ FC-16 wins.
 - **Release pin:** Alembic pins a Coursewerk job release by checksum per site type (`oer-course@1`), at
   v1.0.5 or later (compact review records, above).
 - **Site type definition:** `site-type/site-type.json`, under the family's SITE-TYPE-CONTRACT (draft 15); Alembic
-  vendors it by checksum. Its version is `1.0.0-dev.3` until the cut-over tags `1.0.0`.
+  vendors it by checksum. Its version is `1.0.0-dev.4` (the ready-made tasks Quick check and Thorough check) until
+  the cut-over tags `1.0.0`.
 - **From a computer:** `scripts/alembic_transfer.mjs send` prepares a course folder as the zip Alembic's Door E takes
   ("Bring in a course from my computer", or "Bring it back" for a folder Alembic handed out) and prints the page to
   open; `take` prints where to download a course. Coursewerk holds no credentials and uploads nothing.

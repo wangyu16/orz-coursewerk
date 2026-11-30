@@ -23,8 +23,10 @@ test("the plans are kept off the website (req.sitetype.plans-off-website)", () =
 });
 
 test("the definition offers one update task to the owner and deputy (req.sitetype.tasks)", () => {
-  assert.equal(def.tasks.length, 1);
-  const [t] = def.tasks;
+  // the update is the one task offered; the quick and the thorough check are ready-made tasks beside it (owner 2026-11-29)
+  assert.deepEqual(def.tasks.map((x) => x.id), ["upgrade", "quick-check", "thorough-check"]);
+  assert.deepEqual(def.tasks.filter((x) => x.offer).map((x) => x.id), ["upgrade"]);
+  const t = def.tasks.find((x) => x.id === "upgrade");
   assert.equal(t.id, "upgrade");
   assert.equal(t.offer, true);
   assert.equal(t.who, "lead");
@@ -65,5 +67,5 @@ test("the course details include a course number and a term, both optional lines
   ]);
   // every detail has exactly the fields Alembic's strict schema accepts, and none is required
   for (const d of def.details) assert.deepEqual(Object.keys(d).sort(), ["id", "label", "max", "type"], d.id);
-  assert.equal(def.version, "1.0.0-dev.3", "a changed definition is a new version (Alembic vendors it by checksum)");
+  assert.equal(def.version, "1.0.0-dev.4", "a changed definition is a new version (Alembic vendors it by checksum)");
 });

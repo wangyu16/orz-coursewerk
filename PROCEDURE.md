@@ -184,6 +184,46 @@ spent; the records let the next session resume.
 `publish` lists them and stops. If the instructor still wants to publish, follow their word
 (`--over-open-questions`); the decision records that it was made over those questions.
 
+### Check levels: light and thorough (owner 2026-11-29)
+
+A course is checked at one of two levels. The same checks run at both; the level decides only what holds Publish.
+- **Thorough** — everything above: every defect and obligation from a stable check holds, and each chapter needs its
+  plan's approval.
+- **Light ("publishable now")** — for a course under continuous development. Only the record's integrity holds (a log
+  that does not verify, a record edited by hand, a check that could not run). The confidence obligations (evidence,
+  absolute reviews, re-verifications, link and framing reviews) are counted as **owed for the thorough check** —
+  suspended, never waived: nothing is recorded as cleared, and a switch back to thorough sees every one. Organization
+  and quality findings are yours to fix but hold nothing, and a chapter may publish without its plan's approval.
+- **Copyright is a warning at both levels, never a gate.** Every borrowed thing a page shows names its source and
+  licence or is marked original (ms14-copyright: figures, a plot's data, media loaded from elsewhere, quotations —
+  attributed in place, at most 150 words unless a licence is named —, adapted sources, ATTRIBUTION.md). Each item
+  comes to the digest as one question: **I made it** / **Here is the source** / **Remove it** / **Later**. Every
+  answer but Later is your work: record the source (in the figure's `<asset>.about.json`: `credit`, and `licence:
+  "original"` for the course's own work, or a licence with its `source`; or a PROVENANCE item), or remove the item,
+  then record it taken up. A person can also settle a figure in its description in the Alembic workspace. Nothing holds
+  Publish (Alembic's or `coursewerk.mjs publish`/`pack`) on copyright.
+
+Which level: the instructor's, in their words (`coursewerk.mjs check-level --set light|thorough --name … --words "…"`;
+logged). Without their word, a course whose log this Coursewerk started (a new course: `site_import.mjs` and
+`init_output_git.mjs` mark it) is light, and every course that already had a history stays thorough. One run may check at
+the other level (`gate.mjs --level light|thorough`); the publish decision uses the course's level and records it.
+
+**The light check, in order:** index; fix what is mechanical and yours (block ids on every study-guide section:
+`block_ids.mjs --mint`; a stale ATTRIBUTION.md; slide formulas that differ from their study-guide blocks; placeholder or
+starter text you wrote); read a sample for obvious slips (`verify.mjs glance`: up to 6 sections a chapter, about $0.02 a
+section; its notes come to the digest, and it clears nothing); then `gate.mjs --level light --report`. The report is
+`private/coursewerk/checks/LATEST.md` (its headline first: "Publishable now", or what holds it), with one appended record
+line per run in `checks/<yyyy-mm>.jsonl`; `CHECKED.json` says the level of every page.
+
+**Slides that mirror the study guide.** Each content slide names its study-guide blocks (`<!-- from: blk-… -->` after its
+marker) and copies their graphic units verbatim (ms11-slide-fidelity: a differing formula is a defect, named with the
+nearest source formula; it holds the thorough check). `verify.mjs condense` reads each such slide's bullets against its
+blocks (about one call per ten slides). A slide that cites resolving blocks, copies their graphic units, passes that
+review and whose sources are clear **inherits** their status: no evidence, absolute review, re-verification or spine link
+of its own. A slide without its `from:` line owes what every unit owes, and is compared with the chapter's whole study
+guide (a mismatch there is a note). The slide style (ms12) is advisory; its limits are the course's (`coursewerk.mjs
+slide-style`).
+
 ### M6 — publish, then pack
 
 At the instructor's word, `coursewerk.mjs publish` records the decision:
@@ -208,8 +248,10 @@ To read or present the materials locally, assemble the framework shells: `script
 | workflow | `scripts/coursewerk.mjs` — status, assemble, back-to-draft, approve, digest, recommend, answer, publish, revert, interrupt, digest-cap, history (how each issue was found and settled, rebuilt from the records) |
 | spine | `scripts/spine.mjs` — check, migrate, anchor, propose, critique, review, status, preview, approve, version, steering |
 | units | `scripts/units.mjs` — begin, index, claim, status, link, relink (after a plan conversion), confirm, reverify, obligations, restamp |
-| verification | `scripts/verify.mjs` — destinations, search, fetch, semi, readmit, absolutes, knowledge, alignment, correct, revert, corrections, links, status |
-| gate | `scripts/gate.mjs` |
+| verification | `scripts/verify.mjs` — destinations, search, fetch, semi, readmit, absolutes, knowledge, alignment, glance (the light check's quick read), condense (slides against their blocks), correct, revert, corrections, links, status |
+| gate | `scripts/gate.mjs` — `--level light\|thorough` (default: the course's), `--report` (writes `private/coursewerk/checks/`) |
+| check level, slide style | `coursewerk.mjs check-level` and `coursewerk.mjs slide-style` — the instructor's settings, in their words |
+| block ids | `scripts/block_ids.mjs --root <pkg> [--mint]` — an FC-02 id on every study-guide `##` section (nothing else changes) |
 | pack | `scripts/pack.mjs` (checks the newest Alembic contract first); `scripts/alembic_check.mjs` checks it on its own |
 | records move | `scripts/records_move.mjs --root <pkg>`: once, for a package written before the records layout (`metadata/` → `private/coursewerk/` and `provenance/coursewerk/`) |
 | record paths | `scripts/records_paths.mjs --root <pkg> [--dry-run]`: points paths stored in the media record (PROVENANCE.json) at renamed files (a deck `slides/<ch>.md` now `slides/<ch>.slides.md`), logs it, and regenerates `ATTRIBUTION.md`; nothing else changes |

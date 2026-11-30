@@ -134,7 +134,9 @@ export function runCheckpoint({ root, checkpoint, profile, registry = { schemaVe
       if (e && e.enabled) continue;
       if (disabled.has(std.name)) continue;
       // a trial standard module only raises questions: one a package's registry predates is added, not "dropped"
-      if (!e && std.maturity !== "stable") { registry = { ...registry, modules: [...(registry.modules || []), std] }; continue; }
+      // a module added to the standard registry later ("since", e.g. 1.1.0) is one an older registry could not list: added
+      // too, and it runs (absent is never a way to drop it: a disable needs the instructor's logged decision)
+      if (!e && (std.maturity !== "stable" || std.since)) { registry = { ...registry, modules: [...(registry.modules || []), std] }; continue; }
       findings.push(skeletonFinding(snapshot.id, "standard-module-dropped", "defect", { type: "rule", rule: "a standard module is disabled only by the instructor's logged decision", module: std.name }));
       registry = { ...registry, modules: [...(registry.modules || []).filter((m) => m.name !== std.name), std] };
     }

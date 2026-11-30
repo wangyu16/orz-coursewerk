@@ -12,6 +12,10 @@
 //   node scripts/verify.mjs absolutes --root <pkg> [--units id,…]                  context review of absolute statements (D30)
 //   node scripts/verify.mjs knowledge --root <pkg> [--units id,…]                  blind concerns → questions (no edits)
 //   node scripts/verify.mjs alignment --root <pkg> [--units id,…]                  blind link & level review (Control; trial)
+//   node scripts/verify.mjs glance  --root <pkg> [--k 6] [--chapters a,b]           the light check's quick read: up to k sections a
+//        chapter, obvious slips only; advisory questions, never a verification (it clears nothing)
+//   node scripts/verify.mjs condense --root <pkg> [--decks slides/a.slides.md,…]    the condensation review of slides that cite their
+//        study-guide blocks: does each bullet say only what its blocks say? (a passing slide inherits its sources' status)
 //   node scripts/verify.mjs correct --root <pkg> --inputs <dir> --unit <id> --model <model id>
 //        apply an admitted, uncontested correction — or report the question it must be instead
 //   node scripts/verify.mjs revert  --root <pkg> --correction <id> --name <instructor> --note "<why the text stands>"
@@ -42,7 +46,7 @@ const flag = (n) => args.includes(n);
 const fail = (m, c = 2) => { console.error(m); process.exit(c); };
 const out = (x) => console.log(JSON.stringify(x, null, 2));
 const root = opt("--root");
-if (!cmd || !root || !fs.existsSync(root)) fail("usage: verify.mjs <destinations|search|fetch|semi|readmit|absolutes|knowledge|correct|revert|corrections|links|status> --root <package> … (see the header of scripts/verify.mjs)");
+if (!cmd || !root || !fs.existsSync(root)) fail("usage: verify.mjs <destinations|search|fetch|semi|readmit|absolutes|knowledge|alignment|glance|condense|correct|revert|corrections|links|status> --root <package> … (see the header of scripts/verify.mjs)");
 const reader = liveReader(root);
 const inputs = () => { const d = opt("--inputs"); if (!d || !fs.existsSync(d)) fail("--inputs <dir> (the source corpus directory) is required"); return d; };
 // --units narrows a command to the units named; given but empty, it is a mistake, never "every unit" (P10 dogfood)
@@ -132,6 +136,21 @@ try {
     out({ units: results.length, doubtfulLinks: results.reduce((a, r) => a + r.doubtful.length, 0), offPlan: results.filter((r) => r.offPlan).length,
       fidelityDiffers: results.filter((r) => r.fidelity.some((f) => f.type === "differs" || f.level === "differs")).length,
       unscorable: results.filter((r) => r.status !== "reviewed").length, costUsd: Number(results.reduce((a, r) => a + (r.costUsd || 0), 0).toFixed(4)) }); process.exit(0);
+  }
+  if (cmd === "glance") {
+    const { runGlance } = await import("./lib/verify/glance.mjs");
+    const k = opt("--k") == null ? undefined : Number(opt("--k"));
+    if (k !== undefined && !(Number.isInteger(k) && k >= 1 && k <= 50)) fail("--k: how many sections a chapter, 1–50");
+    const results = await runGlance(root, reader, { verifier: headlessVerifier(), ...(k ? { k } : {}), chapters: opt("--chapters") ? String(opt("--chapters")).split(",").filter(Boolean) : null, onProgress: log });
+    out({ sections: results.length, notes: results.reduce((a, r) => a + r.items, 0), unreadable: results.filter((r) => !r.ok).length, costUsd: Number(results.reduce((a, r) => a + (r.costUsd || 0), 0).toFixed(4)),
+      next: "the notes come to the digest as questions (glance-note); they clear nothing" }); process.exit(0);
+  }
+  if (cmd === "condense") {
+    const { runCondense } = await import("./lib/verify/condense.mjs");
+    let cost = 0;
+    const results = await runCondense(root, reader, { verifier: headlessVerifier(), decks: opt("--decks") ? String(opt("--decks")).split(",").filter(Boolean) : null, onProgress: (p) => { cost += p.costUsd || 0; log(p); } });
+    const by = {}; for (const r of results) by[r.verdict] = (by[r.verdict] || 0) + 1;
+    out({ slides: results.length, byVerdict: by, costUsd: Number(cost.toFixed(4)) }); process.exit(0);
   }
   if (cmd === "correct") {
     const model = opt("--model") || fail("--model <model id> is required");

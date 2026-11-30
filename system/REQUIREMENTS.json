@@ -4130,7 +4130,7 @@
       "tiers": [
         "T1"
       ],
-      "statement": "The course details the site type declares (family SITE-TYPE-CONTRACT §5 details; Alembic shows them as Course details and names none itself) are, in order: description (text, 2000), subtitle labelled Course number (line, 120), audience (line, 200), subject (line, 100), level (line, 100) and term labelled Term (line, 120); all optional, each with only id, label, type and max (Alembic's schema is strict). The course website's front page (orz-site 0.4, family FC-20) shows the course number under the title and the term with This semester. The definition's version is 1.0.0-dev.3 (a changed definition is a new version: Alembic vendors it by checksum).",
+      "statement": "The course details the site type declares (family SITE-TYPE-CONTRACT §5 details; Alembic shows them as Course details and names none itself) are, in order: description (text, 2000), subtitle labelled Course number (line, 120), audience (line, 200), subject (line, 100), level (line, 100) and term labelled Term (line, 120); all optional, each with only id, label, type and max (Alembic's schema is strict). The course website's front page (orz-site 0.4, family FC-20) shows the course number under the title and the term with This semester. The definition's version is 1.0.0-dev.4 since v1.1.0 (a changed definition is a new version: Alembic vendors it by checksum).",
       "source": "owner 2026-11-28 (approved: add Course number and Term to the course details for the orz-site 0.4 front page)",
       "status": "closed",
       "evidence": {
@@ -4234,6 +4234,216 @@
         "T1": [
           "tests/alembic-transfer.test.mjs",
           "tests/alembic-transfer.audit.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.level.course-setting",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "A course is checked at one of two levels, light or thorough. The level is the instructor's setting, in their words (coursewerk.mjs check-level --set light|thorough --name --words; a logged steering act, event check-level); the file's checkLevel only mirrors it and never lowers it. Without the instructor's act, a course whose decision log starts with the harness's new-course intake record is light (site_import.mjs writes it when a site arrives with no log; init_output_git.mjs for a package with no log and no material), and every other course is thorough (nothing it relied on silently weakens). gate.mjs --level checks one run at either level.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.level.light-holds",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "The same checks run at both levels; the level decides only what holds Publish. At the light level only the record's integrity holds (INTEGRITY_KINDS: a log that does not verify or cannot be read, a lowered setting, a module that wrote the package, failed or is missing, a registry problem, a unit record edited by hand or behind the log, a dispatch the log does not vouch for, evidence that does not re-derive); the confidence obligations (evidence, absolute reviews, re-verifications, link and framing reviews) are counted as owed for the thorough check and never recorded as waived; every other defect and obligation is advisory; approvals hold nothing, so a chapter publishes in any state without its plan's approval, and the publish decision records level light, what the thorough check owes and each unapproved chapter. The agent's advisory notes (organization, style, quick quality) are never raised as open questions at publish.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.copyright",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "Copyright by positive provenance is a WARNING at both levels, never a gate (owner 2026-11-29): module ms14-copyright is question-only (mayBlock false), runs in both profiles, and checks every page that would publish (chapter material, README.md, declared documents): R1 each local image needs a cleared PROVENANCE item (known status, cleared, attribution) or its description <asset>.about.json with a credit and licence original, or a licence with its source (a description and a record that disagree are rights-asset-conflict, the agent's); R2 media loaded from elsewhere (remote images, iframes, data URIs, embeds); R3 a .plot.svg's orz.data (origin original, computed or illustrative, or source and licence); R4 a blockquote or a quoted span of six or more words is attributed in place (a dash line, a footnote, a link or a cited year), and one of more than 150 words names a licence; callouts, the plan's misconceptions, a misconceptions or watch-out section and a speaker's words are not quotations; R5 an adapted or excerpted source has a rights basis other than unknown or reference-only and its attribution on a page or in ATTRIBUTION.md; R6 ATTRIBUTION.md is what PROVENANCE.json generates. Copied prose (R7) stays ms6/ms10's where a pinned corpus is present.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.copyright-digest",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "Each copyright item for the instructor (an unrecorded figure, a plot's data, a quotation, an adapted source) is one digest question, never grouped, with the choices I made it / Here is the source / Remove it / Later and the instructor's words required; it names the figure by its file name and the pages as the instructor sees them, never a path, and says publishing is not held. Every answer but Later is owed to the agent, which records the source (the asset's description or a PROVENANCE item) or removes the item and records it taken up.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.organization",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "Module ms15-quick-quality notes for the agent (advisory, never a hold): a study guide whose ## sections lack an FC-02 block id (org-block-id-missing) or repeat one (org-block-id-duplicate); an asset shown by one chapter's pages that is not in assets/<chapter>/ (org-asset-place; an asset two chapters show is never flagged).",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.block-ids",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "scripts/block_ids.mjs --root <pkg> [--mint] reports, and with --mint adds, an FC-02 block id {{attrs[#blk-…]}} on every study-guide ## heading that has none (blk- and 8 or more base36 characters, derived from the file, heading and place, unique in the file), and gives a new id to a repeated one after its first use; an existing id is kept, a heading inside code is not a section, and nothing else in the file changes (idempotent).",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.quality",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "The quick quality pass notes for the agent (advisory): a page that would publish with fewer than 40 words a reader reads (q-empty-page), placeholder text outside comments and code (TODO, TBD, FIXME, XXX, lorem ipsum, [placeholder], coming soon, to be written) or an empty ::: container (q-placeholder), and a section or slide still exactly as the site type's starter wrote it (q-starter-unchanged; the starters' sections ship in templates/starter-sections.json, generated from site-type/starters and kept equal).",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.glance",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "verify.mjs glance reads, per chapter, up to k (default 6) ## sections of the study guide and practice not read since they last changed (the first section of each page first, then picks seeded with the chapter's content hash and run number), one verifier call each asking only for obvious slips (at most 3 items with the passage's exact words); each read is a logged dispatch of kind glance, and coverage is kept in private/coursewerk/checks/glance-coverage.json. Each item whose words the passage holds is, while its section reads as it did, an advisory digest question glance-note (Apply the suggestion / Keep it / Later; Apply is owed to the agent). A glance clears nothing: no evidence, review or re-verification.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.report",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "gate.mjs --report writes the check report into the package: one record line per run appended to private/coursewerk/checks/<yyyy-mm>.jsonl (rolled into numbered parts under the record-file limit; v, level, at, coursewerk, log head, content hash, publishable, what holds, copyright warnings, organization, quality notes with the glance sample and calls, owed for the thorough check, cost) and private/coursewerk/checks/LATEST.md rewritten (a headline — Publishable now, or what holds it —, then copyright as a warning, organization, quality and what the thorough check owes, never waived; about 40 lines). The checks folder is outside the content a publish binds. CHECKED.json says the level, top and per page.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.sitetype.check-tasks",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "The site type definition (1.0.0-dev.4) offers two ready-made tasks beside the update: quick-check, Quick check (publishable now), whose instruction runs the light level and writes the report (gate.mjs --root work --level light --report), and thorough-check, Thorough check, at the thorough level; neither changes a course setting or approves anything, and the update stays the only offered task.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.slides.provenance",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "A content slide names the study-guide blocks it was written from in one comment line after its marker, <!-- from: blk-… -->, each an FC-02 id of the chapter's study guide or <path>#blk-… of a declared document; framing-template slides and the learning-objectives slide cite none. Decks are read with orz-slides' parseDeck and sections with orz-markdown's splitBlocks (≥ 2.8; package.json requires ^2.10.0): a ## section holds its subsections, an id on a deeper heading resolves to its own section, and an id that is malformed, absent, repeated or in an undeclared document is dangling, with its reason.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/slides-mirror.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.slides.fidelity",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "Module ms11-slide-fidelity (deterministic, stable) checks that every math span (\\ce{} included), SMILES string, figure (image path; chart and Mermaid body) and table on a content slide appears in the blocks it cites, matched by M0 (a light normalization that never folds \\cdot into \\times or a space inside \\ce{}), M1 (the same KaTeX MathML) or M2 (a \\ce{} whose every species, coefficients kept, is a source species; other math as a part of a source formula at token boundaries, never inside a number); SMILES exactly; a table's header and its rows in source order. A mismatch is a defect (slide-formula/smiles/figure/table-unsourced, computation evidence) naming the slide, the span and the nearest source formula by edit distance; a dangling id is a defect; a number the sources do not hold is a note. A deck whose content slides cite nothing is noted once (slide-provenance-missing) and compared with the chapter's whole study guide (slide-graphic-unmatched, a note). The defects hold the thorough check and are the agent's at the light level.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/slides-mirror.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.slides.inherit",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "verify.mjs condense reviews the bullets of every content slide that cites resolving blocks and copies their graphic units, against those blocks (formulas as placeholders, at most ten slides a call; a logged dispatch of kind condense bound to each slide's text and its sources' text); a bullet that adds, changes or strengthens a claim, or is unclear, is a question for the agent (slide-condensation), and a slide whose cited blocks changed since is slide-source-changed. A slide unit inherits its sources' status — no evidence-missing, absolute-unreviewed, reverify, carried-unverified or unit-unlinked of its own, and out of knowledgeUnreviewed — only while (a) its from: line resolves, (b) ms11 finds every graphic unit in its sources, (c) the condensation review found every bullet faithful at its current text and sources, and (d) every teaching unit of the cited blocks owes no evidence, absolute review or re-verification; otherwise, or on any error, it owes what every unit owes.",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/slides-mirror.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.slides.style",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "Module ms12-slide-style (advisory, one note per content slide listing its codes) applies twelve rules from orz-slides' layout grammar and capacity table: style-title-long, style-bullets (min of maxBullets and the box's capacity: a single box 8, a 2col/3col column 4, a main-side side 4, a quad cell 3), style-bullet-long (a sentence past sentenceWords), style-nesting, style-box-words, style-one-idea (more than maxSources cited blocks, or a ### sub-heading), style-stacked-figure, style-empty-box, style-image-unsized, style-table-size, style-overflow-risk (a deterministic height estimate against the box at minScale) and, per deck, style-monotone. The defaults ship in skills/courseguide-standards/slide-style.json (6 bullets, 12 words, 8-word titles, 2 sources); a course's own values are the instructor's, in their words (coursewerk.mjs slide-style --set key=value; logged; mirrored in coursewerk.json slideStyle).",
+      "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/slides-mirror.test.mjs"
         ]
       }
     }

@@ -20,6 +20,9 @@ import { unitRecordFindings } from "../core/unit_records.mjs";
 import { logRecordFindings } from "../core/reconcile.mjs";
 import { uncheckedShippedFindings } from "../core/shipped.mjs";
 import { applyCarriedOver } from "../core/carry_over.mjs";
+import { atLevel, runLevel } from "../core/check_level.mjs";
+import { glanceFindings } from "../verify/glance.mjs";
+import { condenseFindings } from "../verify/condense.mjs";
 
 /** The package's use profile: the FOUNDATION's usageProfile ("public-oer" → public), unless given. */
 export function profileOf(root, given = null) {
@@ -28,8 +31,11 @@ export function profileOf(root, given = null) {
   catch { return "public"; }
 }
 
-export function runGate(root, { checkpoint = "V8", profile = null, inputsDir = null } = {}) {
+// The check level (req.level.light-holds; core/check_level.mjs): `level` light or thorough for this run, else the course's
+// logged level. The same checks run at both levels; the level decides only what holds Publish.
+export function runGate(root, { checkpoint = "V8", profile = null, inputsDir = null, level = null } = {}) {
   profile = profileOf(root, profile);
+  const lv = runLevel(root, level);
   let registry;
   try { registry = readRegistry(root); } catch (e) { registry = { schemaVersion: 1, modules: [], __readError: e.message }; }
   const run = runCheckpoint({ root, checkpoint, profile, registry, inputsDir });
@@ -53,6 +59,9 @@ export function runGate(root, { checkpoint = "V8", profile = null, inputsDir = n
     if (["V2", "V8"].includes(checkpoint)) core.push(...unindexedFindings(root, reader, run.snapshot.id));
     // D42: what would ship unread — an undeclared document, an include of a file no check reads (round 2, C3-04/07)
     if (["V2", "V8"].includes(checkpoint)) core.push(...uncheckedShippedFindings(root, reader, run.snapshot.id));
+    // the light check's quick read and the slides' condensation reviews (owner 2026-11-29): advisory questions from their
+    // logged records, while the text they read is unchanged (verify/glance.mjs, verify/condense.mjs)
+    if (["V2", "V8"].includes(checkpoint)) core.push(...glanceFindings(root, reader, run.snapshot.id), ...condenseFindings(root, reader, run.snapshot.id));
     if (["V4", "V6", "V8"].includes(checkpoint)) core.push(...coreObligations(root, reader, run.snapshot.id));
     // K2: computable content is recomputed — worked expressions and equation balance (red-team round 3, R3-K03)
     // (an instructor's confirmation exempts the unit only at the text confirmed: any edit voids it, R4-K07); what the
@@ -77,5 +86,5 @@ export function runGate(root, { checkpoint = "V8", profile = null, inputsDir = n
   const maturityOf = (name) => run.wiring.ran.find((r) => r.name === name)?.maturity || "stable";
   const gate = evaluateGate({ findings, maturityOf, approvalProblems });
   const wiring = buildWiringReport([{ ...run, findings }], { modules, registry });
-  return { checkpoint, profile, basis: run.snapshot.id, findings, approvalProblems, gate, wiring, maturityOf, mechanical, carriedOver };
+  return { ...atLevel({ checkpoint, profile, basis: run.snapshot.id, findings, approvalProblems, gate, wiring, maturityOf, mechanical, carriedOver }, lv.level), levelSource: lv.source };
 }

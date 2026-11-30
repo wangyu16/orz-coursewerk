@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "The harness's standard registry: every package runs these unless the instructor has logged a decision to disable one. (ms5-carriers is an optional preview: carriers are not a deliverable, D24.)",
+  "description": "The harness's standard registry: every package runs these unless the instructor has logged a decision to disable one. (ms5-carriers is an optional preview: carriers are not a deliverable, D24.) A module with \"since\" was added in that Coursewerk version: a package registry written before it does not list it, and it is added, never counted as dropped (it runs either way).",
   "modules": [
     {
       "name": "ms1-sources",
@@ -55,6 +55,34 @@
       "version": "1.0.0",
       "maturity": "stable",
       "enabled": true
+    },
+    {
+      "name": "ms11-slide-fidelity",
+      "version": "1.0.0",
+      "maturity": "stable",
+      "enabled": true,
+      "since": "1.1.0"
+    },
+    {
+      "name": "ms12-slide-style",
+      "version": "1.0.0",
+      "maturity": "stable",
+      "enabled": true,
+      "since": "1.1.0"
+    },
+    {
+      "name": "ms14-copyright",
+      "version": "1.0.0",
+      "maturity": "stable",
+      "enabled": true,
+      "since": "1.1.0"
+    },
+    {
+      "name": "ms15-quick-quality",
+      "version": "1.0.0",
+      "maturity": "stable",
+      "enabled": true,
+      "since": "1.1.0"
     }
   ]
 }

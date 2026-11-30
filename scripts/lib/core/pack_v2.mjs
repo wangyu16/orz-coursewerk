@@ -58,7 +58,8 @@ export function packPublished(pkg, outDir) {
   // the log's last record at packing: an anchor outside the package — a later package whose log does not hold this
   // record at this seq had its history rewritten (R2 coherence F5, the squash onto a new root)
   const last = parseLog(readLogText(pkg)).at(-1);
-  const decision = { publishSeq: pub.seq, profile: pub.profile, contentHash: pub.contentHash, chapters: [...published], drafts: [...drafts], course: !!pub.course,
+  // the level the decision was made at (owner 2026-11-29): "light" is a quick check, not a verification
+  const decision = { publishSeq: pub.seq, profile: pub.profile, level: pub.level || "thorough", contentHash: pub.contentHash, chapters: [...published], drafts: [...drafts], course: !!pub.course,
     openQuestions: pub.openQuestions.length, clearedForPublicRelease: pub.profile === "public" && drafts.size === 0, logHead: { seq: last.seq, hash: last.hash } };
   // what a reader of the delivered package needs to know of how it was made (D53): the decision (from the log), the
   // licence, the accountable authors and the AI-assistance disclosure — the full record stays in the local package

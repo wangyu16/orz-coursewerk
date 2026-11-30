@@ -122,8 +122,11 @@ export function checkedRecord(root, gateResult, { at = new Date().toISOString() 
     schemaVersion: 1,
     madeWith: "Coursewerk",
     checkedAt: at,
+    // the level the pages were checked at (owner 2026-11-29; additive, Coursewerk's format, FC-16 v1 §6): "light" is a
+    // quick check (copyright warnings, organization, a quick quality pass), not a verification; "thorough" the full gate
+    level: gateResult.level || "thorough",
     log: last ? { seq: last.seq, hash: last.hash } : null,
-    pages: pages.map((rel) => ({ path: sitePath(rel, reader), sha256: sha256(reader.text(rel)), open: open(rel), chapter: rel === COURSE_MAP ? null : chapterOfFile(rel) })),
+    pages: pages.map((rel) => ({ path: sitePath(rel, reader), sha256: sha256(reader.text(rel)), level: gateResult.level || "thorough", open: open(rel), chapter: rel === COURSE_MAP ? null : chapterOfFile(rel) })),
     approvals: Object.values(approvals).map((s) => ({ scope: s.scope, valid: !!s.valid, ...(s.record ? { by: s.record.party?.name ?? null, at: s.record.at ?? null, contentHash: s.record.payload?.contentHash ?? null, ...(s.record.payload?.carriedOver ? { carriedOver: "carried over from earlier Coursewerk" } : {}) } : {}) })),
     ...(gateResult.carriedOver?.labels?.length ? { carriedOver: { label: "carried over from earlier Coursewerk", baselines: gateResult.carriedOver.labels, units: gateResult.carriedOver.units, plans: gateResult.carriedOver.plans, notes: gateResult.carriedOver.notes } } : {}),
     authors: (foundation?.outputAuthors || []).map((a) => ({ name: a.name, role: a.role ?? null })),

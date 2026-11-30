@@ -8,6 +8,10 @@
 //   node scripts/coursewerk.mjs approve  --root <pkg> (--chapter <slug> | --course) [--glance] [--without-review] --name <instructor> --words "…"
 //   node scripts/coursewerk.mjs digest   --root <pkg> [--inputs <dir>] [--deliver --model <id>]               M4 (size: the instructor's digest-cap, default 10)
 //   node scripts/coursewerk.mjs digest-cap --root <pkg> --set <n> --name <instructor> --words "…"
+//   node scripts/coursewerk.mjs check-level --root <pkg> [--set light|thorough --name <instructor> --words "…"]   the course's check level
+//                                    (light: publishable now, only copyright warnings and the record's integrity; thorough: the full gate)
+//   node scripts/coursewerk.mjs slide-style --root <pkg> [--set <key>=<value>[,…] --name <instructor> --words "…"]   the course's slide
+//                                    style limits (advisory; defaults in skills/courseguide-standards/slide-style.json)
 //   node scripts/coursewerk.mjs recommend --root <pkg> --entry <n> --text "<what you recommend>" --model <id>   your recommendation, before M4
 //   node scripts/coursewerk.mjs answer   --root <pkg> (--entry <n> --choice "<choice>" | --accept-all | --overrule-link <unit>:<node>[,…]) --name <instructor> --words "…"
 //   node scripts/coursewerk.mjs publish  --root <pkg> [--inputs <dir>] [--chapters a,b] [--include-drafts] --name <instructor> --words "…"   M6
@@ -38,6 +42,8 @@ import { boundConfig, loggedDigestCap, readConfig, writeConfig } from "./lib/rec
 import { appendLogRecord, readLogText } from "./lib/records/log.mjs";
 import { recordFile } from "./lib/records/paths.mjs";
 import { buildBaseline, carryOver, writeBaseline, CARRIED_LABEL } from "./lib/core/carry_over.mjs";
+import { CHECK_LEVELS, courseCheckLevel, setCheckLevel } from "./lib/core/check_level.mjs";
+import { setSlideStyle, slideStyleOf } from "./lib/core/slide_style.mjs";
 
 export const INTERRUPT_REASONS = Object.freeze(["spine-scope-conflict", "missing-input", "rights-blocker", "spine-change-request"]);
 const [cmd, ...args] = process.argv.slice(2);
@@ -57,7 +63,7 @@ if (cmd === "carry-over-baseline") {
     process.exit(0);
   } catch (e) { refuse(e.message); }
 }
-const USAGE = "usage: coursewerk.mjs <status|assemble|back-to-draft|approve|digest|digest-cap|recommend|answer|publish|revert|history|interrupt|administrative|carry-over|carry-over-baseline> --root <package> … (see the header of scripts/coursewerk.mjs)";
+const USAGE = "usage: coursewerk.mjs <status|assemble|back-to-draft|approve|digest|digest-cap|check-level|slide-style|recommend|answer|publish|revert|history|interrupt|administrative|carry-over|carry-over-baseline> --root <package> … (see the header of scripts/coursewerk.mjs)";
 if (!cmd || !root || !fs.existsSync(root)) { console.error(USAGE); process.exit(2); }
 try {
   // the spine setting is bound to the log (red-team round 5, F2): a v2 package whose file says otherwise is not a v0.12
@@ -83,7 +89,8 @@ try {
     const info = unitInfoOf(root, reader);
     const el = eligibility(root, reader, g, new Map([...info].map(([k, v]) => [k, v.deliverable])));
     const pub = latestPublish(root), owed = owedWords(root);
-    out({ chapters: Object.fromEntries(Object.entries(states).map(([c, s]) => [c, { ...s, publishable: el.chapters[c].publishable, why: el.chapters[c].why }])),
+    out({ level: { level: g.level, source: g.levelSource, ...(g.level === "light" ? { owedForThorough: g.light.suspended, advisory: g.light.advisory.length } : {}) },
+      chapters: Object.fromEntries(Object.entries(states).map(([c, s]) => [c, { ...s, publishable: el.chapters[c].publishable, why: el.chapters[c].why, ...(el.chapters[c].unapproved ? { unapproved: true } : {}) }])),
       course: el.course, blocking: g.gate.blocking.length, questions: g.gate.questions.length, corrections: correctionsToShow(root).length,
       lastPublish: pub ? { seq: pub.seq, chapters: pub.chapters.map((c) => c.chapter), stillCurrent: pub.current } : null,
       ...(g.carriedOver?.labels.length ? { carriedOver: { label: CARRIED_LABEL, baselines: g.carriedOver.labels, units: g.carriedOver.units, plans: g.carriedOver.plans, notes: g.carriedOver.notes } } : {}),
@@ -144,6 +151,22 @@ try {
     const r = appendLogRecord(root, { type: "steering", party, payload: { event: "digest-cap", cap: n, instructorWords: words } });
     out({ digestCap: n, logged: r.seq }); process.exit(0);
   }
+  if (cmd === "check-level") {
+    // the instructor's setting (owner 2026-11-29, Q3): logged in their words; the file only mirrors it
+    if (opt("--set") == null) { out(courseCheckLevel(root)); process.exit(0); }
+    const level = opt("--set");
+    if (!CHECK_LEVELS.includes(level)) refuse("which level?", "--set light (publishable now: copyright warnings, the record's integrity) or --set thorough (the full gate)");
+    const { party, words } = instructor();
+    const r = setCheckLevel(root, { level, instructorWords: words }, party);
+    out({ checkLevel: level, logged: r.seq }); process.exit(0);
+  }
+  if (cmd === "slide-style") {
+    // the course's slide style limits (advisory only; ms12-slide-style): the instructor's, in their words
+    if (opt("--set") == null) { out(slideStyleOf(root)); process.exit(0); }
+    const { party, words } = instructor();
+    const r = setSlideStyle(root, { set: opt("--set"), instructorWords: words }, party);
+    out({ slideStyle: r.style, logged: r.seq }); process.exit(0);
+  }
   if (cmd === "digest") {
     if (args.includes("--cap")) refuse("the digest's size is the instructor's setting, not a flag", 'the instructor sets it: node scripts/coursewerk.mjs digest-cap --set <n> --name … --words "…"');
     const g = runGate(root, { inputsDir: opt("--inputs") || null });
@@ -197,7 +220,7 @@ try {
       console.error(JSON.stringify({ openQuestions: e.openQuestions.map((q) => ({ kind: q.kind, units: q.units, question: q.question })) }, null, 2));
       refuse(e.message, "raise these with the instructor (or bring a digest). If they still want to publish, re-run with --over-open-questions and their words");
     }
-    out({ published: r.chapters.map((c) => c.chapter), course: !!r.course, excluded: r.excluded, drafts: r.drafts, openQuestions: r.openQuestions.length, contentHash: r.contentHash, logged: r.seq,
+    out({ published: r.chapters.map((c) => c.chapter), level: g.level, ...(r.chapters.some((c) => c.unapproved) ? { unapprovedPlans: r.chapters.filter((c) => c.unapproved).map((c) => c.chapter) } : {}), course: !!r.course, excluded: r.excluded, drafts: r.drafts, openQuestions: r.openQuestions.length, contentHash: r.contentHash, logged: r.seq,
       next: "to hand the package to Alembic: node scripts/pack.mjs --package <pkg> --out <dir> (it packs exactly this decision)" });
     process.exit(0);
   }

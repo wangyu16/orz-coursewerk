@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "note": "Generated from site-type/starters (light_checks.mjs starterSectionsFile); the quick quality pass flags a section left as the starter wrote it.",
+  "starters": {
+    "study-guide.md": [
+      "## Objectives *What a student can do after this chapter (from the concept map).*",
+      "## First section Start writing here."
+    ],
+    "slides.slides.md": [
+      "<!-- slide --> ## Learning objectives 1. First objective",
+      "<!-- slide template=outline --> ## What we will cover - First point",
+      "<!-- slide template=closing --> ## Summary - Key point"
+    ],
+    "practice.md": [
+      "## Questions :::: tabs ::: tab Q 1 Write the question here. ::: ::: tab Answer 1 The worked answer. ::: ::::"
+    ],
+    "README.md": []
+  }
+}

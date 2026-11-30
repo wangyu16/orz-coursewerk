@@ -123,6 +123,7 @@ const refsOf = (paths) => [...new Set(paths.filter((p) => p && coursePath(p)))].
  * choices where an answer's meaning is Coursewerk's own (needs_wording.mjs wordEntry: "Apply the suggestion" is
  * ms8-verdicts' acceptance), else it is answered in words.
  */
+export const RIGHTS_CHOICES = Object.freeze(["I made it", "Here is the source", "Remove it", "Later"]);
 export const DIGEST_CHOICES = Object.freeze({
   "exercise-data-confirm": ["Confirm", "Later"],
   "confirmation-stale": ["Confirm", "Later"],
@@ -130,6 +131,10 @@ export const DIGEST_CHOICES = Object.freeze({
   "fact-disputed": ["Keep as written", "Change it", "Later"],
   "instructor-edit-unasked": ["Keep", "Revert", "Later"],
   "unit-unknown-authorship": ["Accept as mine", "Later"],
+  // copyright warnings (owner 2026-11-29; ms14-copyright): one question per item, words with the answer; every choice but
+  // Later is work for the agent (owedChoice), which records the source or removes the item
+  "rights-asset-unrecorded": RIGHTS_CHOICES, "rights-plot-data-unrecorded": RIGHTS_CHOICES, "rights-quote-unattributed": RIGHTS_CHOICES,
+  "rights-quote-long": RIGHTS_CHOICES, "rights-source-unrecorded": RIGHTS_CHOICES,
 });
 
 /** A recommendation is pre-chosen only when it is that choice, or that choice and more words after it ("Keep it, as
@@ -655,7 +660,8 @@ function applyGroup(root, reader, q, a, answer, words, party, bc) {
 const placeEntry = (q, p) => ({ key: `${q.cluster}#${p.finding}`, cluster: q.cluster, kind: q.entryKind, module: q.module, count: 1, units: p.units, findings: [p.finding], bases: p.bases });
 /** A choice recorded as it is (a Coursewerk reader acts on it) that is also work for the agent: owed, with the
  *  instructor's words, until taken up (round 7, MEDIUM-2, MEDIUM-3). */
-const owedChoice = (kind, choice) => (/^apply\b/i.test(choice) && ["knowledge-concern", "spine-review-concern", "detail-in-spine"].includes(kind)) || (kind === "fact-disputed" && choice === "Change it");
+const owedChoice = (kind, choice) => (/^apply\b/i.test(choice) && ["knowledge-concern", "spine-review-concern", "detail-in-spine", "glance-note"].includes(kind)) || (kind === "fact-disputed" && choice === "Change it")
+  || (DIGEST_CHOICES[kind] === RIGHTS_CHOICES && RIGHTS_CHOICES.includes(choice) && choice !== "Later");
 /** What the record keeps of a question: a digest entry with the content hash of each unit as asked (`seen`, HIGH-2), and
  *  its evidence bounded (apply reads its key, kind, units and bases, never its evidence: MEDIUM-4). */
 function boundRef(ref, ctx) {

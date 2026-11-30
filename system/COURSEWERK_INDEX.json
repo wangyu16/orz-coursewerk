@@ -41,7 +41,7 @@
       "id": "repo:alembic-job/CLAUDE.md",
       "path": "alembic-job/CLAUDE.md",
       "type": "repository-support",
-      "hash": "ca19605a2a55fb244bc132bddd6fd5b57fc7aafbeb973078e30f80a71f95d864"
+      "hash": "950c706e7cebd0ee0f84da7c1b7c407fed28a123ffa126bedcf316fbe636b735"
     },
     {
       "id": "repo:bootstrap/init.sh",
@@ -53,25 +53,25 @@
       "id": "repo:CHANGELOG.md",
       "path": "CHANGELOG.md",
       "type": "release-metadata",
-      "hash": "e4695a0b0f74e9f1c275e4f51be537344806f8fe80bf467e797627eefe97832e"
+      "hash": "b58f739b7d66206782c7e8e9a685722a097d82486037eb2d09550660546e9ce5"
     },
     {
       "id": "repo:CLAUDE.md",
       "path": "CLAUDE.md",
       "type": "agent-constitution",
-      "hash": "b94c11cd30eb65f12457fd393ed5a7f756d0d0a102d8d29ca5b3c73f7398e5a3"
+      "hash": "cc929d1aedff176e4713e11ba04fff16bdca7654b54027f26e214b6c3d822081"
     },
     {
       "id": "repo:COMPATIBILITY.md",
       "path": "COMPATIBILITY.md",
       "type": "agent-constitution",
-      "hash": "164641455fd823889afc3fcf5b2757cf442e429fc8e81d622dec40cdbfbba1fa"
+      "hash": "feb929c0570caef577121e9f9dd7fa85f265dfa6eba4723d0d8b4d41235b50c2"
     },
     {
       "id": "repo:design/2026-11-29-light-check-slides-plotly.md",
       "path": "design/2026-11-29-light-check-slides-plotly.md",
       "type": "repository-support",
-      "hash": "7cf14655a6e21db139d7f5097f833f02533802fb528b800d0f9043e7cb5b8a3b"
+      "hash": "14304f7a5574f67acb7a6a5aa9eee9a1e774db0006ee1c54953ea386f4f9ef1c"
     },
     {
       "id": "repo:docs/assembling-carriers.md",
@@ -89,7 +89,7 @@
       "id": "repo:docs/authoring-guidelines.md",
       "path": "docs/authoring-guidelines.md",
       "type": "documentation",
-      "hash": "bcd904d1f091a0c075adc896dcc398dd4b02612ccf5229e1369ebc40c57ea4b8"
+      "hash": "9aa367e1c0f9d0d29bf92d275597627058fac95dd439af9f4ef4631259583671"
     },
     {
       "id": "repo:docs/closed-loop-rounds.md",
@@ -173,7 +173,7 @@
       "id": "repo:format-contracts/deliverables.md",
       "path": "format-contracts/deliverables.md",
       "type": "documentation",
-      "hash": "0e96990e8a321519220c4ca7acecfa83ec65eb171aa419d36509359f2b0389a2"
+      "hash": "d758f7281f47a853b512a87137ffe3145522b081b8b9fa8978d317a30fa170cd"
     },
     {
       "id": "repo:GEMINI.md",
@@ -203,13 +203,13 @@
       "id": "repo:package.json",
       "path": "package.json",
       "type": "release-metadata",
-      "hash": "b68e6c34b60f0d06c16c90a3b3aa561d5e78ffee75791b4985846a58c062074a"
+      "hash": "9f43740a4b3b937bd35814ce466def7aaccd6787d9893a60825f48e269059035"
     },
     {
       "id": "repo:PROCEDURE.md",
       "path": "PROCEDURE.md",
       "type": "agent-constitution",
-      "hash": "d2cc7c11700569e929070192cb263abe644d2ca911d1188e368226c012cedce9"
+      "hash": "dc1db35853fdaf362d045c0069fb887cb3e69c8255f69e5d6aeb1b45c1ee5320"
     },
     {
       "id": "repo:README.md",
@@ -260,6 +260,12 @@
       "hash": "63eba4569f30b0dec8df0d9523e3c4bae8f2b4ecc28993545acff1e2dda8cb59"
     },
     {
+      "id": "repo:scripts/block_ids.mjs",
+      "path": "scripts/block_ids.mjs",
+      "type": "executable",
+      "hash": "81a9fdd664d74683930c35adfd94a1b479f67e4085bdbbf92ed803d9b695f028"
+    },
+    {
       "id": "repo:scripts/build_carriers.mjs",
       "path": "scripts/build_carriers.mjs",
       "type": "executable",
@@ -299,7 +305,7 @@
       "id": "repo:scripts/coursewerk.mjs",
       "path": "scripts/coursewerk.mjs",
       "type": "executable",
-      "hash": "96718859488bac1cf1de496c142fb33a8a4188d83b5dab518fc8566f40859949"
+      "hash": "58909f66b19b3d2baf185696c81099e942d7c6cb54d6812a5580a2b2eedebf9e"
     },
     {
       "id": "repo:scripts/data/license-texts.json",
@@ -347,7 +353,7 @@
       "id": "repo:scripts/gate.mjs",
       "path": "scripts/gate.mjs",
       "type": "executable",
-      "hash": "4aa1412f7a2bcdf4ed5dfdb1b576a4fd011c8d9f58debad0015ad34f6a7742e0"
+      "hash": "f6558c759ac4b6bf4b13a8b1356a1c2a47168c9877b989d2b20a9fec4542100c"
     },
     {
       "id": "repo:scripts/generate_attribution.mjs",
@@ -389,7 +395,7 @@
       "id": "repo:scripts/init_output_git.mjs",
       "path": "scripts/init_output_git.mjs",
       "type": "executable",
-      "hash": "8d84ab66127d7236f5f48b0452a1b70530c5bc228b2ac9e37e8fdd9b4279f173"
+      "hash": "403747f77fcc7acf7ef7800f2b204e4e38e656205b88d421c8a87238a561bfc1"
     },
     {
       "id": "repo:scripts/lib/alembic_contract.mjs",
@@ -443,7 +449,7 @@
       "id": "repo:scripts/lib/core/alembic_needs.mjs",
       "path": "scripts/lib/core/alembic_needs.mjs",
       "type": "kernel",
-      "hash": "b36ba9aa60fa8e8faac1a916648dda9ae547240255d87c7f168b260eff423456"
+      "hash": "0e8d96fe16efdfa38844e9455555d7b71e50903eb6068e01c3237695a2f803b1"
     },
     {
       "id": "repo:scripts/lib/core/alembic_transfer.mjs",
@@ -470,6 +476,12 @@
       "hash": "22c2ed74203e3f78eccfd43c77066a297c91df486a7376bbd8a077cb9b168147"
     },
     {
+      "id": "repo:scripts/lib/core/block_ids.mjs",
+      "path": "scripts/lib/core/block_ids.mjs",
+      "type": "kernel",
+      "hash": "677f73576d13ed9f3f4825b5a217481ca711cbadc2a12518e936eb298ac21bd4"
+    },
+    {
       "id": "repo:scripts/lib/core/carry_over.mjs",
       "path": "scripts/lib/core/carry_over.mjs",
       "type": "kernel",
@@ -480,6 +492,18 @@
       "path": "scripts/lib/core/change.mjs",
       "type": "kernel",
       "hash": "979dd0a7cf34ad6be72da81fac59f1328cb532a7a1596ad1ed844667c8ba0927"
+    },
+    {
+      "id": "repo:scripts/lib/core/check_level.mjs",
+      "path": "scripts/lib/core/check_level.mjs",
+      "type": "kernel",
+      "hash": "a3c80a788c094e54f63434848b2d84abe6fdfcd798d451010c0a711b021e7fb3"
+    },
+    {
+      "id": "repo:scripts/lib/core/check_report.mjs",
+      "path": "scripts/lib/core/check_report.mjs",
+      "type": "kernel",
+      "hash": "3406fed607345fa5667abdc18bf8d577184c2e1dff9cc870e5e0d529db3a800a"
     },
     {
       "id": "repo:scripts/lib/core/core_checks.mjs",
@@ -506,6 +530,12 @@
       "hash": "16138ce75447142e405584d19997e2a2bd23f903de44e677fdeb9732fd5c4d82"
     },
     {
+      "id": "repo:scripts/lib/core/fidelity.mjs",
+      "path": "scripts/lib/core/fidelity.mjs",
+      "type": "kernel",
+      "hash": "4766467de778119d7b854e5550a42b63523f75478f7660ec4234987c959f5131"
+    },
+    {
       "id": "repo:scripts/lib/core/history.mjs",
       "path": "scripts/lib/core/history.mjs",
       "type": "kernel",
@@ -521,7 +551,13 @@
       "id": "repo:scripts/lib/core/job_release.mjs",
       "path": "scripts/lib/core/job_release.mjs",
       "type": "kernel",
-      "hash": "7fbdc9eaf6bc29ab1ea0adfe3fadd473e5b6adce4e152b2debb23944e7e2ff67"
+      "hash": "88c1164d3a8103b4440cc156b3ac1bd8507d94ecda947c30dbfc1cd24e53080f"
+    },
+    {
+      "id": "repo:scripts/lib/core/light_checks.mjs",
+      "path": "scripts/lib/core/light_checks.mjs",
+      "type": "kernel",
+      "hash": "6c1b5ea3ff995873596f65839d738b661d4b6695a86d7d473f4a133df5538937"
     },
     {
       "id": "repo:scripts/lib/core/loop.mjs",
@@ -545,7 +581,7 @@
       "id": "repo:scripts/lib/core/needs_wording.mjs",
       "path": "scripts/lib/core/needs_wording.mjs",
       "type": "kernel",
-      "hash": "04db2f5b932ca1e4edf379fe7f2d23398d7b82571c0dfd277c14a93cada4b5f5"
+      "hash": "c6809a60c62178002757d8e737517bc8b6ee58b7d993bc1365d5bc704688b61d"
     },
     {
       "id": "repo:scripts/lib/core/notations.mjs",
@@ -557,13 +593,13 @@
       "id": "repo:scripts/lib/core/obligations.mjs",
       "path": "scripts/lib/core/obligations.mjs",
       "type": "kernel",
-      "hash": "12e91dae3d647718e1ab79549df1244f63656b3df45aa5d9a5a86f70fc2f9c27"
+      "hash": "1c0f3eb8634107250733448a1e7228a9bc59bbb179264e689ad5bb0491ea6597"
     },
     {
       "id": "repo:scripts/lib/core/pack_v2.mjs",
       "path": "scripts/lib/core/pack_v2.mjs",
       "type": "kernel",
-      "hash": "5b5f388875e3b1525b0685a079f9bd47be05fd83a3174600cd3d28ba50165b5d"
+      "hash": "936fd3f213b595a32c86d2fa10b5f7d5b909d8cf9333d5fbabbda2cc630264d6"
     },
     {
       "id": "repo:scripts/lib/core/package_reader.mjs",
@@ -623,13 +659,31 @@
       "id": "repo:scripts/lib/core/site_export.mjs",
       "path": "scripts/lib/core/site_export.mjs",
       "type": "kernel",
-      "hash": "619cb4c1fe680b104925df86446ae5ef7c9192e2e876d1dfbbdc07ca1bb01586"
+      "hash": "bd35d53064202eac8382ada4efb56db0705c64ab5647f4782f623101ec8995e5"
     },
     {
       "id": "repo:scripts/lib/core/site_host.mjs",
       "path": "scripts/lib/core/site_host.mjs",
       "type": "kernel",
       "hash": "f70ffe8722e27b20a067ac5bf233b640d1022d8199fccc95f9b740ce225bbb46"
+    },
+    {
+      "id": "repo:scripts/lib/core/slide_provenance.mjs",
+      "path": "scripts/lib/core/slide_provenance.mjs",
+      "type": "kernel",
+      "hash": "52edffbbea81703bae537067328c54669cc169676d191268d592aff4a553015c"
+    },
+    {
+      "id": "repo:scripts/lib/core/slide_style_rules.mjs",
+      "path": "scripts/lib/core/slide_style_rules.mjs",
+      "type": "kernel",
+      "hash": "cab508c2c36dfd7388c4bbf5096cd14f30bad251821c0b0a6d7280092c70b1e3"
+    },
+    {
+      "id": "repo:scripts/lib/core/slide_style.mjs",
+      "path": "scripts/lib/core/slide_style.mjs",
+      "type": "kernel",
+      "hash": "ddaa56955769ee661db14be37aeeba43e508a0501aa05b2df25e41b6a038e3cc"
     },
     {
       "id": "repo:scripts/lib/core/spine_detail.mjs",
@@ -689,7 +743,7 @@
       "id": "repo:scripts/lib/core/workflow.mjs",
       "path": "scripts/lib/core/workflow.mjs",
       "type": "kernel",
-      "hash": "1838023f7b44298c4d029e0991553b798ecd7f8a3d850d19e8cc9bb4283beab0"
+      "hash": "17ab459936c24c688f8dd873941cd1cfb78a936c70c063313fb05cc61a8f21de"
     },
     {
       "id": "repo:scripts/lib/escalation.mjs",
@@ -851,7 +905,7 @@
       "id": "repo:scripts/lib/skeleton/full_gate.mjs",
       "path": "scripts/lib/skeleton/full_gate.mjs",
       "type": "kernel",
-      "hash": "42c471abea44ee2fb6b7a68d79673e1e34fd90c6fe0ecff505b8fbc9dbbe745c"
+      "hash": "c911d594538e4bf610032f41d12fcd371cebbf23fe1097aa359948be21ca3af9"
     },
     {
       "id": "repo:scripts/lib/skeleton/gate.mjs",
@@ -881,7 +935,7 @@
       "id": "repo:scripts/lib/skeleton/runner.mjs",
       "path": "scripts/lib/skeleton/runner.mjs",
       "type": "kernel",
-      "hash": "4f0807c7b6c77ee539444264657effb5f6c209c5fa81768077eed8d22d0e8d47"
+      "hash": "bf2eb7c27a90352dc51d3352eaf591d1c34767a10635bc9b5f139afef9b9a933"
     },
     {
       "id": "repo:scripts/lib/skeleton/snapshot.mjs",
@@ -962,10 +1016,22 @@
       "hash": "ac3813f4fb3c705e0cf6961dac187f311f6af742e648ee6ba2ff17e855ef2e4f"
     },
     {
+      "id": "repo:scripts/lib/verify/condense.mjs",
+      "path": "scripts/lib/verify/condense.mjs",
+      "type": "kernel",
+      "hash": "868e0d1921199064425cf852d0fe2551650ed977fc396014fc57421429ecefd2"
+    },
+    {
       "id": "repo:scripts/lib/verify/dispatch.mjs",
       "path": "scripts/lib/verify/dispatch.mjs",
       "type": "kernel",
       "hash": "4fae1ca074982ae13435b4cf715e6badedd70f1241540ef8b82b9cab8daee663"
+    },
+    {
+      "id": "repo:scripts/lib/verify/glance.mjs",
+      "path": "scripts/lib/verify/glance.mjs",
+      "type": "kernel",
+      "hash": "6370427b986e73a7454cb9534be97f0866c8b9138b1e5d72a0b70e2a13dbd739"
     },
     {
       "id": "repo:scripts/lib/verify/mechanical.mjs",
@@ -1020,6 +1086,30 @@
       "path": "scripts/modules/ms10-copying.mjs",
       "type": "executable",
       "hash": "162dcde3996f9289ba10adca4b0d067511b97f923f883edd6707f501e174f3f5"
+    },
+    {
+      "id": "repo:scripts/modules/ms11-slide-fidelity.mjs",
+      "path": "scripts/modules/ms11-slide-fidelity.mjs",
+      "type": "executable",
+      "hash": "3f50e9d553b07505892914a3159f39313516aaace48e2dfa3b4df8d7276c3682"
+    },
+    {
+      "id": "repo:scripts/modules/ms12-slide-style.mjs",
+      "path": "scripts/modules/ms12-slide-style.mjs",
+      "type": "executable",
+      "hash": "46d26d86e69f38c892aaebfd99524974ff397e66ef72209e38f7fc8285ce9286"
+    },
+    {
+      "id": "repo:scripts/modules/ms14-copyright.mjs",
+      "path": "scripts/modules/ms14-copyright.mjs",
+      "type": "executable",
+      "hash": "0c29f5952ab7675816d2109110942a567bdfde35383c358ad2a7894a3c14d1e4"
+    },
+    {
+      "id": "repo:scripts/modules/ms15-quick-quality.mjs",
+      "path": "scripts/modules/ms15-quick-quality.mjs",
+      "type": "executable",
+      "hash": "f77bd8397f7b4d81d6063923343aad6accba235d41e5c289fa283f136f4104ac"
     },
     {
       "id": "repo:scripts/modules/ms2-rights.mjs",
@@ -1079,7 +1169,7 @@
       "id": "repo:scripts/modules/standard.json",
       "path": "scripts/modules/standard.json",
       "type": "executable",
-      "hash": "8a3637b1455f917461d737455602003597b69f07680b3951abbbd0a8b276688e"
+      "hash": "a2df22ecfd8d7b816c3d15861fff147fb46574605b25080965610dfa3cb3ef65"
     },
     {
       "id": "repo:scripts/pack_job_release.mjs",
@@ -1163,7 +1253,7 @@
       "id": "repo:scripts/site_import.mjs",
       "path": "scripts/site_import.mjs",
       "type": "executable",
-      "hash": "bedcf4b6f9d1ed94e2d29cec4db4faad068b7a97737a2e40300f7e14d568d5b4"
+      "hash": "e424a5a8dbcd766c2fdb60153d895a9cba4f96fab9713136e5ab3cf5f6ce31bf"
     },
     {
       "id": "repo:scripts/skills.mjs",
@@ -1199,7 +1289,7 @@
       "id": "repo:scripts/verify.mjs",
       "path": "scripts/verify.mjs",
       "type": "executable",
-      "hash": "fbd34774c996572ea0b46611ec1a9a1026a2a235f5e335dcdc4843b6a6d4a515"
+      "hash": "0d18a65ac1587e6d604394bf8ddf81069775507c978cce90730118a4b59cf7dc"
     },
     {
       "id": "repo:site-type/licences/all-rights-reserved.txt",
@@ -1241,7 +1331,7 @@
       "id": "repo:site-type/site-type.json",
       "path": "site-type/site-type.json",
       "type": "repository-support",
-      "hash": "cecd0ff65c08a67a30b64be9ccaf8f7cd983422db6f1a97d2748f635d855e004"
+      "hash": "872d5602c46be413da14fb8f9a9ebe9a916f55d38ccc164a6ebadd84c4cbb8d6"
     },
     {
       "id": "repo:site-type/starters/assessment-guide.md",
@@ -1349,7 +1439,13 @@
       "id": "repo:skills/courseguide-standards/SKILL.md",
       "path": "skills/courseguide-standards/SKILL.md",
       "type": "skill",
-      "hash": "33e61277e2b329215e412a2cbe39c922c9ef0a10c350e0f7685df558a64c82f5"
+      "hash": "bf6d44ea4b129172419d939b3fcaa70ffbaf0646761cf243dfbf1bf1caf6a44c"
+    },
+    {
+      "id": "repo:skills/courseguide-standards/slide-style.json",
+      "path": "skills/courseguide-standards/slide-style.json",
+      "type": "skill",
+      "hash": "d5cd72703a17e9bcb8ba075dcab6a1f8c9b62138a5c26226dcf689721d754cde"
     },
     {
       "id": "repo:skills/oer-figures/scripts/draw_chem.py",
@@ -1409,7 +1505,7 @@
       "id": "repo:system/REQUIREMENTS.json",
       "path": "system/REQUIREMENTS.json",
       "type": "system-governance",
-      "hash": "4b188a60a18736443cae841c63ed4e3823276344c530392c11203e6fa1e8ffca"
+      "hash": "81fada36aa9fe6aa08c18a19e12ddef0d59d56177a320acf7cb1de133e672d67"
     },
     {
       "id": "repo:system/rounds/P1-records.md",
@@ -1590,6 +1686,12 @@
       "path": "templates/source-record.example.json",
       "type": "template",
       "hash": "721663ceba6eec1614d9bef7caa49f280540738abcc5fb522872150b2e303880"
+    },
+    {
+      "id": "repo:templates/starter-sections.json",
+      "path": "templates/starter-sections.json",
+      "type": "template",
+      "hash": "641dfad4903a00c7d4f76a6dbec3d7a677b27985947508153fbedbe3779ec886"
     },
     {
       "id": "repo:templates/visual-review.example.json",
@@ -2033,7 +2135,7 @@
       "id": "repo:tests/gate-cli.test.mjs",
       "path": "tests/gate-cli.test.mjs",
       "type": "test",
-      "hash": "161f6b988ea893a3c4efd24e642f34008330c836bf4bd586857b35104e549a5e"
+      "hash": "1ba9e5408a2f81460781d54baddd51f118576c136653d1aabf944e1e93d6a33d"
     },
     {
       "id": "repo:tests/genchem-phase0.test.mjs",
@@ -2094,6 +2196,12 @@
       "path": "tests/key-fact-bindings.test.mjs",
       "type": "test",
       "hash": "18655aa0c07fdb0bb4d0c432ce0a48a53874e0a2965d161e1d254f41386e6b5b"
+    },
+    {
+      "id": "repo:tests/light-check.test.mjs",
+      "path": "tests/light-check.test.mjs",
+      "type": "test",
+      "hash": "0c3e1390698e721d766a75cc39df15fc1319f9d5f7b5e35def612036b8fa77f3"
     },
     {
       "id": "repo:tests/manifest-units.test.mjs",
@@ -2459,7 +2567,7 @@
       "id": "repo:tests/site-type-assets.test.mjs",
       "path": "tests/site-type-assets.test.mjs",
       "type": "test",
-      "hash": "c18f64ac37079de80ac7b27768427e72dd063bef4bfe446c4e63ab4dd314f84b"
+      "hash": "0f1fe14828495453c023700bf7491c392e5570cec850e84677f9015d6651cd41"
     },
     {
       "id": "repo:tests/site.test.mjs",
@@ -2472,6 +2580,12 @@
       "path": "tests/skills.test.mjs",
       "type": "test",
       "hash": "7e8ab1c7a46f368dc8e2f701abec75c155503416aba90472bbd4a75b09746c0e"
+    },
+    {
+      "id": "repo:tests/slides-mirror.test.mjs",
+      "path": "tests/slides-mirror.test.mjs",
+      "type": "test",
+      "hash": "bde995da5220e77eed632023d75d45dd7633797ceb0a1e82b9080b87732e7060"
     },
     {
       "id": "repo:tests/source-hygiene.test.mjs",
@@ -2495,7 +2609,7 @@
       "id": "repo:tests/stable-modules.test.mjs",
       "path": "tests/stable-modules.test.mjs",
       "type": "test",
-      "hash": "fd077b96edc6f2a696ab2628a680b16e198c9c1b79d5702ba0872da6869f47a4"
+      "hash": "4d7b273101a6c62f129bbf318af340fa4e58a5c81fb0f51a81d58a604c341f08"
     },
     {
       "id": "repo:tests/system-index.test.mjs",
@@ -2567,7 +2681,7 @@
       "id": "repo:tests/wiring-modules.test.mjs",
       "path": "tests/wiring-modules.test.mjs",
       "type": "test",
-      "hash": "476a1c5747428f0600989233f183972f204608ed971cb3e1f714a69a56438b7e"
+      "hash": "3f077400ef5d415c9164b3278445f5260c345057e590611e792ab37834ba5bc6"
     },
     {
       "id": "repo:tests/wiring.test.mjs",
@@ -2579,7 +2693,7 @@
       "id": "repo:tests/workflow.test.mjs",
       "path": "tests/workflow.test.mjs",
       "type": "test",
-      "hash": "681e3438014591d776610fdd9e02bb69993d3f6a5b42e68a8e8963237fd325c7"
+      "hash": "2da0e9313fb574cc1b4b349455eb20fdcde77986df93d3dbcce51f2fcc977893"
     },
     {
       "id": "repo:VERSION",
@@ -4992,6 +5106,78 @@
         "status": "closed"
       },
       {
+        "id": "req.level.course-setting",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.level.light-holds",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.light.block-ids",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.light.copyright",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.light.copyright-digest",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.light.glance",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.light.organization",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.light.quality",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.light.report",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
         "id": "req.loop.bounds",
         "phase": "P8",
         "tiers": [
@@ -5655,6 +5841,14 @@
         "status": "closed"
       },
       {
+        "id": "req.sitetype.check-tasks",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
         "id": "req.sitetype.course-details",
         "phase": "P11",
         "tiers": [
@@ -5688,6 +5882,38 @@
       },
       {
         "id": "req.skills.newest",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.slides.fidelity",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.slides.inherit",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.slides.provenance",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.slides.style",
         "phase": "P11",
         "tiers": [
           "T1"
