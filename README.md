@@ -101,18 +101,18 @@ canonical instructions. On a **pure chat UI** (ChatGPT/Claude/Grok/Gemini in the
 can still use it in **lite mode** — see [`docs/lite-path.md`](docs/lite-path.md) and
 [`COMPATIBILITY.md`](COMPATIBILITY.md).
 
-## Works on a single $20 subscription (Light mode)
+## Light mode and Full mode
 
 Coursewerk has two modes; the agent asks at the start:
 
-- **Light mode** (default — for one lower-tier subscription): no expensive broad cross-model critique; quality
+- **Light mode** (default — for one model on a rate-limited plan): no broad cross-model critique; quality
   uses the deterministic QA script plus a quick self-review and one focused same-model independent pass on
   accountable identity, sources/versions, licenses, media rights, attribution, and scientific key facts. The
   resulting hash-bound review becomes stale after any related edit. The agent builds **~3 chapters per session,
   checkpoints, and stops** so you don't blow through your daily/5-hour rate limits — resume the next day with
   the same command. It stops immediately if it hits a rate-limit.
-- **Full mode** (a higher tier and/or a second engine): adds cross-model critique on each chapter and records the
-  final high-risk review as cross-model, at higher cost.
+- **Full mode** (a second engine): adds cross-model critique on each chapter and records the final high-risk
+  review as cross-model.
 
 Switch anytime by editing `.coursewerk/mode`.
 

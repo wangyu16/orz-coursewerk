@@ -107,7 +107,7 @@ Never edit an approved spine on your own: the edit voids the approval.
 
 ### The work loop (PACKAGE)
 
-Work in batches (one to three chapters, or a session's budget). In each batch:
+Work in batches (one to three chapters). In each batch:
 1. **Author** the study guide, slides and practice from the approved spine, the steering and the sources, or from
    your own knowledge.
    - Run `units.mjs begin` before writing and `units.mjs index --as agent` after: every unit gets its origin.
@@ -143,7 +143,7 @@ Work in batches (one to three chapters, or a session's budget). In each batch:
      is the instructor's question.
    The gate's `knowledgeUnreviewed` lists the units no blind review has read at their current text. It does not
    block, but a unit that changed since its last review is the first place to look.
-4. **Re-run the gate.** Stop when a run raises nothing new for you, or the budget is spent. Then bring M4.
+4. **Re-run the gate.** Stop when a run raises nothing new for you. Then bring M4.
 
 A substantial rewrite of a unit makes it a new unit: link it again after you rewrite it.
 
@@ -170,8 +170,8 @@ Answering "confirm" records the instructor's confirmation. An instructor who say
 an entry: record `--choice later`. It stays open and comes back first, marked as owed. The digest's size is the
 instructor's setting (`coursewerk.mjs digest-cap`); the overflow waits for the next digest and is never dropped.
 
-**Pacing.** On a single, rate-limited subscription, keep batches small. Checkpoint when the session's budget is
-spent; the records let the next session resume.
+**Pacing.** Where your model access is rate-limited, keep batches small. Checkpoint before the session ends; the records
+let the next session resume.
 
 **What the gate blocks on:**
 - a **defect**: evidence that something is wrong;
@@ -210,7 +210,7 @@ the other level (`gate.mjs --level light|thorough`); the publish decision uses t
 
 **The light check, in order:** index; fix what is mechanical and yours (block ids on every study-guide section:
 `block_ids.mjs --mint`; a stale ATTRIBUTION.md; slide formulas that differ from their study-guide blocks; placeholder or
-starter text you wrote); read a sample for obvious slips (`verify.mjs glance`: up to 6 sections a chapter, about $0.02 a
+starter text you wrote); read a sample for obvious slips (`verify.mjs glance`: up to 6 sections a chapter, one call a
 section; its notes come to the digest, and it clears nothing); then `gate.mjs --level light --report`. The report is
 `private/coursewerk/checks/LATEST.md` (its headline first: "Publishable now", or what holds it), with one appended record
 line per run in `checks/<yyyy-mm>.jsonl`; `CHECKED.json` says the level of every page.

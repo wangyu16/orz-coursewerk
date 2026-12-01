@@ -1,5 +1,24 @@
 # Coursewerk changelog
 
+## Unreleased
+
+Owner 2026-12-01: **Coursewerk does not care about credit or cost.** Patch version: a field Alembic no longer reads
+is removed, and text that spoke of budgets and prices is reworded; no check, record or behaviour changes.
+
+- **Site type definition 1.0.0-dev.5: no cost or credit in the tasks** (`req.sitetype.no-cost`). The `size` field is
+  gone from all three tasks (`upgrade` was large, `quick-check` small, `thorough-check` large); each task keeps `id`,
+  `title`, `summary`, `instruction`, `who` and `offer` as before. The Thorough check's summary no longer says it "costs
+  more than the quick check" (it "takes longer"), and its instruction runs the gate again "until a run raises nothing
+  new for you", without "or the job's budget is spent". Alembic accepts tasks without `size` and ignores it; it
+  vendors the definition by checksum, so it takes this version when it next vendors it.
+- **The job's instructions name no budget or price.** `PROCEDURE.md`: the work loop's batches are one to three
+  chapters (no longer "or a session's budget"), the loop stops when a run raises nothing new (no longer "or the budget
+  is spent"), Pacing speaks of rate limits, not a session's budget, and the quick read is "one call a section" (no
+  longer "about $0.02 a section"). `README.md`'s Light mode and Full mode section drops the subscription price and
+  "at higher cost"; `HANDOVER.md` drops a re-review's cost estimate.
+- **Kept:** Coursewerk's own model-usage accounting (`costUsd` on dispatch records, the verify tools' summaries and
+  the check record), which is its record of what it ran, not the person's credit.
+
 ## v1.1.0 (2026-11-30)
 
 Owner 2026-11-29 (design note `design/2026-11-29-light-check-slides-plotly.md`, parts A and B; all ten questions as

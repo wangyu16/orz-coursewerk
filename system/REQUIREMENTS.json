@@ -4130,7 +4130,7 @@
       "tiers": [
         "T1"
       ],
-      "statement": "The course details the site type declares (family SITE-TYPE-CONTRACT §5 details; Alembic shows them as Course details and names none itself) are, in order: description (text, 2000), subtitle labelled Course number (line, 120), audience (line, 200), subject (line, 100), level (line, 100) and term labelled Term (line, 120); all optional, each with only id, label, type and max (Alembic's schema is strict). The course website's front page (orz-site 0.4, family FC-20) shows the course number under the title and the term with This semester. The definition's version is 1.0.0-dev.4 since v1.1.0 (a changed definition is a new version: Alembic vendors it by checksum).",
+      "statement": "The course details the site type declares (family SITE-TYPE-CONTRACT §5 details; Alembic shows them as Course details and names none itself) are, in order: description (text, 2000), subtitle labelled Course number (line, 120), audience (line, 200), subject (line, 100), level (line, 100) and term labelled Term (line, 120); all optional, each with only id, label, type and max (Alembic's schema is strict). The course website's front page (orz-site 0.4, family FC-20) shows the course number under the title and the term with This semester. The definition's version is 1.0.0-dev.5 since v1.1.1 (a changed definition is a new version: Alembic vendors it by checksum).",
       "source": "owner 2026-11-28 (approved: add Course number and Term to the course details for the orz-site 0.4 front page)",
       "status": "closed",
       "evidence": {
@@ -4378,8 +4378,23 @@
       "tiers": [
         "T1"
       ],
-      "statement": "The site type definition (1.0.0-dev.4) offers two ready-made tasks beside the update: quick-check, Quick check (publishable now), whose instruction runs the light level and writes the report (gate.mjs --root work --level light --report), and thorough-check, Thorough check, at the thorough level; neither changes a course setting or approves anything, and the update stays the only offered task.",
+      "statement": "The site type definition (since 1.0.0-dev.4) offers two ready-made tasks beside the update: quick-check, Quick check (publishable now), whose instruction runs the light level and writes the report (gate.mjs --root work --level light --report), and thorough-check, Thorough check, at the thorough level; neither changes a course setting or approves anything, and the update stays the only offered task.",
       "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.sitetype.no-cost",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "Coursewerk does not concern itself with credit or cost. The site type definition (1.0.0-dev.5) carries no cost or credit field anywhere: its tasks have only id, title, summary, instruction, who and offer (no size, budget, credit or estimate), and no task's title, summary or instruction names a budget, a cost, a credit or a price. The job's own instructions (alembic-job/CLAUDE.md, CLAUDE.md, PROCEDURE.md) name no budget and no price. Coursewerk's internal model-usage records (costUsd on a dispatch record or a check record) are its own accounting and stay.",
+      "source": "owner 2026-12-01 (Coursewerk does not care about credit or cost; Alembic accepts tasks without size and ignores it)",
       "status": "closed",
       "evidence": {
         "T1": [

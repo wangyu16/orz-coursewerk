@@ -358,5 +358,21 @@ test("[req.sitetype.check-tasks] the site type offers two ready-made tasks, Quic
   assert.match(quick.instruction, /gate\.mjs --root work --level light --report/); assert.match(full.instruction, /gate\.mjs --root work --level thorough --report/);
   assert.match(quick.instruction, /changes no course setting and approves nothing/);
   assert.equal(def.tasks.filter((x) => x.offer).length, 1, "at most one task offers itself: the update");
-  for (const x of def.tasks) { assert.ok(x.title.length <= 80 && x.summary.length <= 200 && x.instruction.length <= 4000, x.id); assert.ok(["small", "chapter", "large"].includes(x.size)); }
+  for (const x of def.tasks) { assert.ok(x.title.length <= 80 && x.summary.length <= 200 && x.instruction.length <= 4000, x.id); }
+});
+
+test("[req.sitetype.no-cost] the site type's tasks say nothing of credit or cost: no size, budget, credit or estimate field, and no task text names one (owner 2026-12-01)", () => {
+  const def = JSON.parse(fs.readFileSync(path.join(REPO, "site-type", "site-type.json"), "utf8"));
+  const COSTLY = /^(size|budget|credits?|cost|costs|costUsd|estimate|estimatedCost|maxCredits?|hold)$/i;
+  const keys = (v, at = "") => (v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => [...(Array.isArray(v) ? [] : [`${at}${k}`]), ...keys(x, `${at}${k}.`)]) : []);
+  assert.deepEqual(keys(def).filter((k) => COSTLY.test(k.split(".").at(-1))), [], "no cost or credit field anywhere in the definition");
+  for (const x of def.tasks) {
+    assert.deepEqual(Object.keys(x).filter((k) => !["id", "title", "summary", "instruction", "who", "offer"].includes(k)), [], x.id);
+    for (const text of [x.title, x.summary, x.instruction]) assert.doesNotMatch(text, /\b(credits?|budgets?|costs?|costly|estimates?|price|spend|spent)\b|\$\s?\d/i, x.id);
+  }
+  // the job's own instructions (the release's CLAUDE.md, COURSEWERK.md and PROCEDURE.md) name no budget and no price
+  for (const f of ["alembic-job/CLAUDE.md", "CLAUDE.md", "PROCEDURE.md"]) {
+    const text = fs.readFileSync(path.join(REPO, f), "utf8");
+    assert.doesNotMatch(text, /\bbudgets?\b|\babout \$\d|\$\d+(?:\.\d+)?\s+(?:a|an|per|each|in total)\b/i, f);
+  }
 });

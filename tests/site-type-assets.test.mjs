@@ -30,7 +30,6 @@ test("the definition offers one update task to the owner and deputy (req.sitetyp
   assert.equal(t.id, "upgrade");
   assert.equal(t.offer, true);
   assert.equal(t.who, "lead");
-  assert.equal(t.size, "large");
   assert.ok(t.summary.length <= 200 && t.instruction.length <= 4000);
   // It names only the release's own tools, each of which exists in this release, and it approves nothing.
   for (const tool of ["records_move.mjs", "units.mjs", "records_paths.mjs"]) {
@@ -67,5 +66,5 @@ test("the course details include a course number and a term, both optional lines
   ]);
   // every detail has exactly the fields Alembic's strict schema accepts, and none is required
   for (const d of def.details) assert.deepEqual(Object.keys(d).sort(), ["id", "label", "max", "type"], d.id);
-  assert.equal(def.version, "1.0.0-dev.4", "a changed definition is a new version (Alembic vendors it by checksum)");
+  assert.equal(def.version, "1.0.0-dev.5", "a changed definition is a new version (Alembic vendors it by checksum)");
 });

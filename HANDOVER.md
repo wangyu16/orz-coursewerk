@@ -49,7 +49,7 @@ Paths are relative to `~/Conductor-V2/var/projects/coursewerk-caeai/` unless abs
   record each chapter's plan approval in the owner's words (`spine.mjs approve`). The concept maps are approved.
 - Photographs for Chapters 2–3 (the gate asks once per chapter): add a few open-licence Commons photos, or record why not.
 - Chapter 1 leftovers: 59 facts awaiting the owner's confirmation, 3 keep/drop off-spine items, and a deferred re-review
-  of links and framing (about $4.5) after the confirmation round.
+  of links and framing after the confirmation round.
 - IUPAC names for the appendix: `reports/appendix-iupac-names.md` (the polyimide name still to be checked).
 - Chapters 4–8 concept maps await approval.
 

@@ -66,8 +66,8 @@ FC-16 wins.
 - **Release pin:** Alembic pins a Coursewerk job release by checksum per site type (`oer-course@1`), at
   v1.0.5 or later (compact review records, above).
 - **Site type definition:** `site-type/site-type.json`, under the family's SITE-TYPE-CONTRACT (draft 15); Alembic
-  vendors it by checksum. Its version is `1.0.0-dev.4` (the ready-made tasks Quick check and Thorough check) until
-  the cut-over tags `1.0.0`.
+  vendors it by checksum. Its version is `1.0.0-dev.5` (its tasks carry no `size`: Coursewerk names no credit or
+  cost; Alembic ignores the field) until the cut-over tags `1.0.0`.
 - **From a computer:** `scripts/alembic_transfer.mjs send` prepares a course folder as the zip Alembic's Door E takes
   ("Bring in a course from my computer", or "Bring it back" for a folder Alembic handed out) and prints the page to
   open; `take` prints where to download a course. Coursewerk holds no credentials and uploads nothing.
