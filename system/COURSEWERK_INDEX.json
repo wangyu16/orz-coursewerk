@@ -53,7 +53,7 @@
       "id": "repo:CHANGELOG.md",
       "path": "CHANGELOG.md",
       "type": "release-metadata",
-      "hash": "bee34c3521b4e99a3ba25126307d29d4d1e262a63a2e9adb525cd4bc16be2679"
+      "hash": "53a2ab1fa87915480b149d20c5b7981fcd7f1f151adf94dc0dd2beabb0fee808"
     },
     {
       "id": "repo:CLAUDE.md",
@@ -2699,7 +2699,7 @@
       "id": "repo:VERSION",
       "path": "VERSION",
       "type": "release-metadata",
-      "hash": "6bf25061d3caea72d34f961997d35aca8c8d960aaddac2413516882e6706c97e"
+      "hash": "aaeebc6ab5b9dd80bca452ec7a63a7175f6e9ce9b81b34a66c85e94a5e4d38ec"
     }
   ],
   "relationships": [

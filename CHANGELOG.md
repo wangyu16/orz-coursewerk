@@ -1,6 +1,6 @@
 # Coursewerk changelog
 
-## Unreleased
+## v1.1.1 (2026-12-01)
 
 Owner 2026-12-01: **Coursewerk does not care about credit or cost.** Patch version: a field Alembic no longer reads
 is removed, and text that spoke of budgets and prices is reworded; no check, record or behaviour changes.
