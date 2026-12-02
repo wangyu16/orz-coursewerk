@@ -20,7 +20,7 @@ import { readLogText, parseLog } from "../records/log.mjs";
 import { makeFinding } from "../records/findings.mjs";
 import { manifestChapters } from "../core/package_reader.mjs";
 import { topSections } from "../core/slide_provenance.mjs";
-import { VERIFICATION_DIR, dispatchLogEntry, loadDispatch, quoteIn, recordDispatch } from "./dispatch.mjs";
+import { VERIFICATION_DIR, dispatchLogEntry, loadDispatch, mapLimit, quoteIn, recordDispatch } from "./dispatch.mjs";
 
 export const COVERAGE = "private/coursewerk/checks/glance-coverage.json";
 export const DEFAULT_K = 6;
@@ -64,11 +64,12 @@ export function readGlance(raw, passage) {
   return { ok: true, items };
 }
 
-/** Read the sample: one dispatch per section. Returns [{ key, file, items, costUsd, dispatch }]. */
-export async function runGlance(root, reader, { verifier, k = DEFAULT_K, chapters = null, onProgress = () => {} } = {}) {
-  const coverage = readCoverage(root), results = [];
+/** Read the sample: one dispatch per section, at most `concurrency` at a time (default 1). Returns [{ key, file, items,
+ *  costUsd, dispatch }] in the sample's order. */
+export async function runGlance(root, reader, { verifier, k = DEFAULT_K, chapters = null, concurrency = 1, onProgress = () => {} } = {}) {
+  const coverage = readCoverage(root);
   const sample = glanceSample(root, reader, { k, chapters, coverage });
-  for (const s of sample) {
+  const results = await mapLimit(sample, concurrency, async (s) => {
     const nonce = randomBytes(8).toString("hex");
     const prompt = `${PROMPT}\nNONCE ${nonce}\nPASSAGE\n${s.text.trim()}`;
     const answer = await verifier(prompt);
@@ -76,9 +77,10 @@ export async function runGlance(root, reader, { verifier, k = DEFAULT_K, chapter
     const rec = recordDispatch(root, { kind: "glance", unit: null, factHash: null, contentHash: s.contentHash, bundle: { nonce, bundleHash: sha256(prompt), prompt }, answer,
       admission: { status: read.ok ? "read" : "unscorable" }, extra: { section: { file: s.file, key: s.key, heading: s.heading, id: s.id, line: s.line, contentHash: s.contentHash }, items: read.items } });
     coverage.sections[s.key] = { contentHash: s.contentHash, readAt: rec.at, dispatch: rec.dispatch };
-    results.push({ key: s.key, file: s.file, items: read.items.length, ok: read.ok, costUsd: answer.costUsd ?? null, dispatch: rec.dispatch });
-    onProgress(results.at(-1));
-  }
+    const r = { key: s.key, file: s.file, items: read.items.length, ok: read.ok, costUsd: answer.costUsd ?? null, dispatch: rec.dispatch };
+    onProgress(r);
+    return r;
+  });
   for (const ch of new Set(sample.map((s) => s.chapter))) coverage.runs[ch] = Number(coverage.runs[ch] || 0) + 1;
   if (sample.length) writeCoverage(root, coverage);
   return results;

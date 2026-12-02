@@ -1,5 +1,46 @@
 # Coursewerk changelog
 
+## v1.2.0 (2026-12-02)
+
+Owner 2026-12-01: **the Quick check, one chapter at a time.** A whole-course Quick check of General Chemistry (19
+chapters) on testing ran 30 minutes and was cut off before it finished. Per chapter is now the normal way (target two to
+three minutes, five at most); the whole course skips what is done and goes chapter by chapter, then a short wrap-up
+(target an hour at most for a fresh 19-chapter course). Minor version: new commands and records, all additive; nothing a
+package relied on weakens.
+
+- **A chapter's quick check** (`req.light.chapter`). `scripts/quick_check.mjs --chapter <slug>`: the chapter's quick read
+  (`verify.mjs glance`, up to 6 sections) and the condensation review of its cited slides, then the light check's fast
+  parts on that chapter alone (`lib/core/chapter_check.mjs`: ms11, ms12, ms14, ms15 on a snapshot of the chapter's pages,
+  assets and the course files they read; the record's integrity; its unindexed edits and notes). Its record is a line in
+  `checks/<yyyy-mm>.jsonl` with `scope: { chapter }` and the chapter's content hash; its report is
+  `checks/chapters/<slug>.md`. What only the whole course can tell (an asset two chapters share, R5 adapted sources, R6
+  ATTRIBUTION.md, the README, the format, consistency and obligation checks) is the wrap-up's. `gate.mjs --level light
+  --chapter <slug>` runs a chapter's fast parts alone; the thorough check has no chapter scope.
+- **The whole course, chapter by chapter** (`req.light.course-run`). `quick_check.mjs --course` skips every chapter whose
+  last record is current (same content, same chapter check, quick read done), checks the rest in course order, says each
+  as done, then the wrap-up: the whole gate at the light level and the course report (which now says how many chapters
+  were checked, in this run and unchanged). It starts no chapter after `--minutes` (default 15, under the 20 minutes a
+  job's command may run) nor one that could not finish six minutes before the job's end when Alembic gives it
+  (`ALEMBIC_JOB_DEADLINE`); stopping midway keeps every finished chapter, and the output says whether to run it again in
+  the same job. `--plan` lists what is checked and what is not.
+- **Progress lines** (`req.light.progress`): one plain line per chapter through the job's helper (`alembic progress`, or
+  `alembic event progress` on an older Alembic; nothing outside a job; never needed).
+- **Faster, same results.** The quick read and the condensation review run a few calls at a time (`--parallel`, default
+  3 on the command line; `req.light.glance`); the runner can run modules a few at a time (`req.runner.parallel`; up to 4 in
+  the quick check, its wrap-up and the export), each exactly as before, with the package's tree compared around the batch
+  (any change: a defect, and the modules run again one by one); the gate's result is kept for an unchanged package
+  (`req.gate.cache`), so the export after a whole-course quick check does not run the gate again.
+- **Fix:** a finding about a deck named `slides/<chapter>.slides.md` (Alembic's name) now names its chapter; it was read
+  as package-wide (`lib/core/workflow.mjs` chapterOfFinding), which at the thorough level held every chapter.
+- **Site type definition 1.0.0-dev.6** (`req.sitetype.check-tasks`): the Quick check declares `scopes: ["chapter",
+  "course"]`, and its instruction reads the job's scope line (`Scope: chapter <slug> (<title>)` or `Scope: the whole
+  course`) and runs `quick_check.mjs` for it. The Thorough check is unchanged. Alembic must accept `scopes` before it
+  vendors this version (COMPATIBILITY).
+- **Measured** on the public copy of General Chemistry (19 chapters, 318 files; no AI calls): the light gate on the whole
+  course took about 150 s one module at a time (the modules about 123 s: ms3-format 36 s, ms8 17 s, ms11 16 s, ms7 13 s;
+  the skeleton's obligations 27 s), about 130 s with four at a time; a chapter's fast parts 9–21 s one at a time, 9–11 s
+  four at a time; the index 34 s. A chapter's quick read is 6 calls, two rounds of three.
+
 ## v1.1.1 (2026-12-01)
 
 Owner 2026-12-01: **Coursewerk does not care about credit or cost.** Patch version: a field Alembic no longer reads

@@ -23,6 +23,11 @@ import { applyCarriedOver } from "../core/carry_over.mjs";
 import { atLevel, runLevel } from "../core/check_level.mjs";
 import { glanceFindings } from "../verify/glance.mjs";
 import { condenseFindings } from "../verify/condense.mjs";
+import { gateCacheKey, loadGateCache, saveGateCache } from "../core/gate_cache.mjs";
+import os from "node:os";
+
+/** The modules a quick run starts at once: up to 4, never more than the machine's processors (v1.2.0). */
+export const QUICK_PARALLEL = Math.max(1, Math.min(4, (os.availableParallelism?.() ?? os.cpus().length) || 1));
 
 /** The package's use profile: the FOUNDATION's usageProfile ("public-oer" → public), unless given. */
 export function profileOf(root, given = null) {
@@ -33,12 +38,28 @@ export function profileOf(root, given = null) {
 
 // The check level (req.level.light-holds; core/check_level.mjs): `level` light or thorough for this run, else the course's
 // logged level. The same checks run at both levels; the level decides only what holds Publish.
-export function runGate(root, { checkpoint = "V8", profile = null, inputsDir = null, level = null } = {}) {
+//
+// `cache` (v1.2.0; core/gate_cache.mjs): reuse the result of a run on exactly the same package (every file, the git state and
+// the inputs, less the check reports themselves) with the same options and Coursewerk, kept outside the package, so the
+// quick check's course wrap-up and the job's export that follows it run the gate once. The level is applied after (the
+// findings are the same at both levels).
+// `parallel`: modules run at a time (runner.mjs; the result is the same).
+export function runGate(root, { checkpoint = "V8", profile = null, inputsDir = null, level = null, cache = false, parallel = null } = {}) {
   profile = profileOf(root, profile);
   const lv = runLevel(root, level);
+  const key = cache ? gateCacheKey(root, { checkpoint, profile, inputsDir }) : null;
+  const hit = key ? loadGateCache(root, key) : null;
+  const base = hit || gateBase(root, { checkpoint, profile, inputsDir, parallel });
+  if (key && !hit) saveGateCache(root, key, base);
+  const { maturities, ...result } = base;
+  return { ...atLevel({ ...result, maturityOf: (name) => maturities?.[name] || "stable" }, lv.level), levelSource: lv.source, ...(cache ? { cached: !!hit } : {}) };
+}
+
+/** The gate's checks and verdict before the level is applied (what runGate caches). */
+function gateBase(root, { checkpoint, profile, inputsDir, parallel }) {
   let registry;
   try { registry = readRegistry(root); } catch (e) { registry = { schemaVersion: 1, modules: [], __readError: e.message }; }
-  const run = runCheckpoint({ root, checkpoint, profile, registry, inputsDir });
+  const run = runCheckpoint({ root, checkpoint, profile, registry, inputsDir, parallel });
   const modules = Object.values(run.wiring.manifests).map((manifest) => ({ manifest }));
   // the settings that decide what is checked are bound to the log (red-team round 5, F2): a lowered or missing spine
   // setting is itself a blocking defect, and the v2 core runs whenever the log shows v2 in force
@@ -86,5 +107,6 @@ export function runGate(root, { checkpoint = "V8", profile = null, inputsDir = n
   const maturityOf = (name) => run.wiring.ran.find((r) => r.name === name)?.maturity || "stable";
   const gate = evaluateGate({ findings, maturityOf, approvalProblems });
   const wiring = buildWiringReport([{ ...run, findings }], { modules, registry });
-  return { ...atLevel({ checkpoint, profile, basis: run.snapshot.id, findings, approvalProblems, gate, wiring, maturityOf, mechanical, carriedOver }, lv.level), levelSource: lv.source };
+  const maturities = Object.fromEntries(run.wiring.ran.map((r) => [r.name, r.maturity || "stable"]));
+  return { checkpoint, profile, basis: run.snapshot.id, findings, approvalProblems, gate, wiring, mechanical, carriedOver, maturities };
 }

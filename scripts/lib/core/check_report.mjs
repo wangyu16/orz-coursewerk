@@ -16,9 +16,9 @@ import { glanceCost } from "../verify/glance.mjs";
 import { ROLL_BYTES } from "./site_export.mjs";
 
 export const CHECKS_DIR = "private/coursewerk/checks";
-const ORGANIZATION = new Set(["org-block-id-missing", "org-block-id-duplicate", "org-asset-place", "units-not-indexed", "unit-unlinked", "slide-provenance-missing", "slide-provenance-dangling",
+export const ORGANIZATION = new Set(["org-block-id-missing", "org-block-id-duplicate", "org-asset-place", "units-not-indexed", "unit-unlinked", "slide-provenance-missing", "slide-provenance-dangling",
   "document-unchecked", "include-unchecked", "objective-uncovered", "guide-entry-short", "course-objective-uncovered", "unit-link-dangling"]);
-const QUALITY = new Set(["q-empty-page", "q-placeholder", "q-starter-unchanged", "glance-note", "format-contract", "house-notation", "link-broken", "asset-missing", "external-link-unresolved",
+export const QUALITY = new Set(["q-empty-page", "q-placeholder", "q-starter-unchanged", "glance-note", "format-contract", "house-notation", "link-broken", "asset-missing", "external-link-unresolved",
   "slide-style", "slide-style-deck", "slide-formula-unsourced", "slide-smiles-unsourced", "slide-figure-unsourced", "slide-table-unsourced", "slide-graphic-unmatched", "slide-number-unsourced",
   "slide-condensation", "slide-source-changed", "computation-mismatch", "equation-unbalanced", "content-hidden"]);
 const LIST = 50;
@@ -27,7 +27,9 @@ const short = (s, n = 200) => { const t = String(s ?? "").replace(/\s+/g, " ").t
 const where = (f) => f.evidence?.asset || f.evidence?.file || f.evidence?.target || (f.units || [])[0] || null;
 
 /** The report of one gate run: { record, markdown }. */
-export function checkReport(root, g, { at = new Date().toISOString(), coursewerk = null, unreviewed = [], inputs = false, answered = () => false } = {}) {
+// `chapters` (the quick check's course run, chapter_check.mjs; v1.2.0): { checked, of, thisRun, unchanged } — said in the record
+// and under the headline. Without it the report is as before.
+export function checkReport(root, g, { at = new Date().toISOString(), coursewerk = null, unreviewed = [], inputs = false, answered = () => false, chapters = null } = {}) {
   const findings = g.findings.filter(open).filter((f) => !answered(f));
   const copyright = findings.filter((f) => f.module === "ms14-copyright").map((f) => ({ code: f.kind, path: where(f), page: f.evidence?.file ?? null, fix: short(f.evidence?.fix || f.evidence?.note, 240) }));
   const organization = findings.filter((f) => ORGANIZATION.has(f.kind)).map((f) => ({ code: f.kind, path: where(f), what: short(f.evidence?.note || f.evidence?.what || f.evidence?.rule, 200) }));
@@ -46,7 +48,7 @@ export function checkReport(root, g, { at = new Date().toISOString(), coursewerk
     copyright: { warnings: copyright.slice(0, LIST), count: copyright.length, copiedProse: inputs ? "checked against the pinned sources (ms6, ms10)" : "not run (no source texts here)" },
     organization: { open: organization.slice(0, LIST), count: organization.length },
     quality: { notes: quality.slice(0, LIST), count: quality.length, sampled: glance.sampled.slice(0, LIST), calls: glance.calls },
-    owedForThorough: owed, costUsd: glance.costUsd,
+    owedForThorough: owed, costUsd: glance.costUsd, ...(chapters ? { chapters } : {}),
   };
   return { record, markdown: reportMarkdown(record) };
 }
@@ -57,6 +59,7 @@ export function reportMarkdown(r) {
   const L = [];
   const head = r.publishable ? "Publishable now" : `Held: ${plural(r.held.length + (r.heldCount ? r.heldCount - r.held.length : 0), "problem")} with the course's records${r.approvalProblems ? `, and ${plural(r.approvalProblems, "plan")} to approve` : ""}`;
   L.push(`# ${head}`, "", `Checked ${r.at} at the ${r.level} level${r.coursewerk ? ` (Coursewerk ${r.coursewerk})` : ""}. ${r.level === "light" ? "A quick check, not a verification: copyright warnings, organization and a quick quality pass." : "The thorough check: every fact, review and approval holds Publish."}`, "");
+  if (r.chapters) L.push(`Chapters: ${r.chapters.checked} of ${r.chapters.of} checked${r.chapters.thisRun != null ? ` (${r.chapters.thisRun} in this run, ${r.chapters.unchanged} unchanged since their last check)` : ""}; each chapter's own report is in private/coursewerk/checks/chapters/.`, "");
   if (r.held.length) { L.push("## What holds Publish", ""); for (const h of r.held.slice(0, 5)) L.push(`- ${h.code}${h.path ? ` (${h.path})` : ""}: ${h.what}`); if (r.held.length > 5) L.push(`- and ${r.held.length - 5} more (see the record)`); L.push(""); }
   L.push(`## Copyright: ${r.copyright.count ? `${plural(r.copyright.count, "item")} to settle (a warning: publishing is not held)` : "nothing to settle"}`, "");
   for (const w of r.copyright.warnings.slice(0, 8)) L.push(`- ${w.path || w.page || "the course"}: ${w.fix}`);
@@ -75,7 +78,7 @@ export function reportMarkdown(r) {
   return L.join("\n") + "\n";
 }
 
-/** The last reported run's record, or null. */
+/** The last reported run's record (of the course: a chapter's record, with `scope`, is not one), or null. */
 export function lastRecord(root) {
   const dir = recordFile(root, CHECKS_DIR);
   if (!fs.existsSync(dir)) return null;
@@ -83,12 +86,18 @@ export function lastRecord(root) {
   const parts = fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}(?:\.\d+)?\.jsonl$/.test(f)).sort((a, b) => key(a).localeCompare(key(b)));
   for (const f of parts.reverse()) {
     const lines = fs.readFileSync(path.join(dir, f), "utf8").split("\n").filter(Boolean);
-    for (const l of lines.reverse()) { try { return JSON.parse(l); } catch { /* a line that does not read is skipped */ } }
+    for (const l of lines.reverse()) { let j; try { j = JSON.parse(l); } catch { continue; /* a line that does not read is skipped */ } if (!j?.scope) return j; }
   }
   return null;
 }
 /** Append the record to its month's part, and rewrite LATEST.md. Returns the paths written. */
 export function writeCheckReport(root, { record, markdown }) {
+  const rec = appendCheckRecord(root, record);
+  fs.writeFileSync(path.join(recordFile(root, CHECKS_DIR), "LATEST.md"), markdown);
+  return { record: rec, report: `${CHECKS_DIR}/LATEST.md` };
+}
+/** Append one record line to its month's part (a course's report or a chapter's). Returns its path. */
+export function appendCheckRecord(root, record) {
   const dir = recordFile(root, CHECKS_DIR);
   fs.mkdirSync(dir, { recursive: true });
   // a part stays under the 4 MB an Alembic record file may hold: a month rolls into numbered parts, new lines only ever
@@ -98,6 +107,5 @@ export function writeCheckReport(root, { record, markdown }) {
   let part = path.join(dir, n === 1 ? `${month}.jsonl` : `${month}.${n}.jsonl`);
   if (fs.existsSync(part) && fs.statSync(part).size + Buffer.byteLength(line) > ROLL_BYTES) part = path.join(dir, `${month}.${n + 1}.jsonl`);
   fs.appendFileSync(part, line);
-  fs.writeFileSync(path.join(dir, "LATEST.md"), markdown);
-  return { record: path.relative(root, part).split(path.sep).join("/"), report: `${CHECKS_DIR}/LATEST.md` };
+  return path.relative(root, part).split(path.sep).join("/");
 }

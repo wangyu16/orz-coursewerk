@@ -252,6 +252,18 @@ export function headlessVerifier({ command = verifierCommand(), timeoutMs = 300_
   };
 }
 
+/**
+ * Run `fn` over `items`, at most `limit` at a time (the light check's reads, owner 2026-12-01: a chapter's quick read in about a
+ * minute). Results keep the items' order. Each verifier call is its own process, and every record is written synchronously
+ * when its answer arrives, so the log and the records are the same as for one call at a time, only in arrival order.
+ */
+export async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length), n = Math.max(1, Math.min(Number(limit) || 1, items.length || 1));
+  let next = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } }));
+  return out;
+}
+
 /** Replays recorded answers (by bundle hash, or by claim text when nonces differ): tests run offline. */
 export function replayVerifier(answers) {
   return async (prompt) => {

@@ -55,7 +55,7 @@ export function packJobRelease(outDir, { repo = REPO, install = true, npmEnv = p
       fs.renameSync(path.join(tmp, "node_modules"), path.join(outDir, "node_modules"));
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
     // every runtime package resolves from inside the release, and the scripts that use them load
-    const probe = `const out = {}; for (const p of ${JSON.stringify([...RUNTIME_PACKAGES, "./scripts/lib/core/printed.mjs", "./scripts/lib/core/house_notation.mjs", "./scripts/lib/core/site_host.mjs", "./scripts/lib/skeleton/gate.mjs", "./scripts/lib/core/slide_provenance.mjs", "./scripts/lib/core/fidelity.mjs", "./scripts/lib/core/light_checks.mjs"])}) { try { await import(p); out[p] = true; } catch (e) { out[p] = e.message; } } console.log(JSON.stringify(out));`;
+    const probe = `const out = {}; for (const p of ${JSON.stringify([...RUNTIME_PACKAGES, "./scripts/lib/core/printed.mjs", "./scripts/lib/core/house_notation.mjs", "./scripts/lib/core/site_host.mjs", "./scripts/lib/skeleton/gate.mjs", "./scripts/lib/core/slide_provenance.mjs", "./scripts/lib/core/fidelity.mjs", "./scripts/lib/core/light_checks.mjs", "./scripts/lib/core/chapter_check.mjs"])}) { try { await import(p); out[p] = true; } catch (e) { out[p] = e.message; } } console.log(JSON.stringify(out));`;
     const r = spawnSync(process.execPath, ["--input-type=module", "-e", probe], { cwd: outDir, encoding: "utf8" });
     Object.assign(resolved, JSON.parse(r.stdout || "{}"));
     const bad = Object.entries(resolved).filter(([, v]) => v !== true);

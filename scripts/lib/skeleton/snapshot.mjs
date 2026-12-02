@@ -52,9 +52,10 @@ function deepFreeze(v) {
 
 /** The content identity of the package tree for write detection: every file with its content hash, every symlink
  * with its target, and the git hooks and config (code that would run later). */
-export function treeId(root) {
+// `exclude` (the gate cache, core/gate_cache.mjs): a predicate over package paths left out of the identity.
+export function treeId(root, { exclude = null } = {}) {
   root = path.resolve(root);
-  const entries = walk(root, root, [], new Set([".git"])).map((e) =>
+  const entries = walk(root, root, [], new Set([".git"])).filter((e) => !exclude || typeof e !== "string" || !exclude(e)).map((e) =>
     typeof e === "string" ? [e, fileMark(path.join(root, e))] : e.link !== undefined ? [`link:${e.link}`, e.to] : [`gone:${e.gone}`, e.code]);
   // Git state a module must not touch: config, hooks and info (code or settings that act later), HEAD, refs and
   // packed refs (history). Objects are content-addressed and reachable only through refs, so refs cover them.
@@ -73,7 +74,9 @@ export function treeId(root) {
 /** The source corpus (inputs/) joins the snapshot under this prefix; modules read it, never write it. */
 export const INPUTS_PREFIX = "@inputs/";
 
-export function createSnapshot(root, { profile, checkpoint, inputsDir = null } = {}) {
+// `include` (a chapter's light check, quick_check.mjs; req.light.chapter): a predicate over package paths; only the paths it
+// keeps enter the snapshot (the inputs corpus and write detection are unchanged). Without it, every file enters.
+export function createSnapshot(root, { profile, checkpoint, inputsDir = null, include = null } = {}) {
   root = path.resolve(root);
   const files = Object.create(null);
   if (inputsDir && fs.existsSync(inputsDir)) {
@@ -87,7 +90,7 @@ export function createSnapshot(root, { profile, checkpoint, inputsDir = null } =
   // The host record of an Alembic job (site_import.mjs; req.gate.host-anchor) is the job's own bookkeeping, hidden and
   // never handed back or shipped: not package content, so no module judges it (the gate's log check reads it from disk).
   // Write detection (treeId) still watches it.
-  for (const rel of walk(root).filter((e) => typeof e === "string" && e !== HOST_FILE).sort()) {
+  for (const rel of walk(root).filter((e) => typeof e === "string" && e !== HOST_FILE && (!include || include(e))).sort()) {
     const full = path.join(root, rel);
     let buf = null;
     try { if (fs.statSync(full).size <= LARGE) buf = fs.readFileSync(full); } catch { buf = null; }

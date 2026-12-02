@@ -20,7 +20,7 @@ import { makeFinding } from "../records/findings.mjs";
 import { documentEntries } from "../core/units_index.mjs";
 import { resolveDeck, slideHash } from "../core/slide_provenance.mjs";
 import { compareSlide } from "../core/fidelity.mjs";
-import { VERIFICATION_DIR, dispatchLogEntry, loadDispatch, recordDispatch } from "./dispatch.mjs";
+import { VERIFICATION_DIR, dispatchLogEntry, loadDispatch, mapLimit, recordDispatch } from "./dispatch.mjs";
 
 export const BATCH = 10;
 export const VERDICTS = Object.freeze(["faithful", "adds", "changes", "stronger", "unclear"]);
@@ -94,25 +94,28 @@ export function readCondense(raw, batch) {
 }
 
 /** Review the slides that need it (cited, resolving, faithful copies, not yet reviewed at their text and sources). */
-export async function runCondense(root, reader, { verifier, decks = null, onProgress = () => {} } = {}) {
+// `concurrency`: batches read at a time (default 1); the records are the same, written as each answer arrives.
+export async function runCondense(root, reader, { verifier, decks = null, concurrency = 1, onProgress = () => {} } = {}) {
   const status = condenseStatus(root);
   const todo = citedSlides(root, reader).filter((c) => c.resolves && c.faithfulCopy && (!decks || decks.includes(c.deck)) && !condensePassed(status, c)
     && !(status.get(`${c.deck}\u0000${c.slideHash}`)?.sourcesHash === c.sourcesHash && status.get(`${c.deck}\u0000${c.slideHash}`)?.verdict === "concern"));
-  const results = [];
+  const results = [], batches = [];
   for (const deck of [...new Set(todo.map((c) => c.deck))]) {
     const mine = todo.filter((c) => c.deck === deck);
-    for (let i = 0; i < mine.length; i += BATCH) {
-      const batch = mine.slice(i, i + BATCH), nonce = randomBytes(8).toString("hex");
+    for (let i = 0; i < mine.length; i += BATCH) batches.push({ deck, batch: mine.slice(i, i + BATCH) });
+  }
+  const done = await mapLimit(batches, concurrency, async ({ deck, batch }) => {
+      const nonce = randomBytes(8).toString("hex");
       const prompt = `${PROMPT}\nNONCE ${nonce}\n${batch.map((c, k) => `SLIDE ${k + 1}\n${bulletsOf(c.slide.content).map((b) => `- ${b}`).join("\n")}\nSOURCE ${k + 1}\n${c.sources.map((x) => x.text.trim()).join("\n\n")}`).join("\n\n")}`;
       const answer = await verifier(prompt);
       const read = readCondense(answer.raw, batch);
       const rec = recordDispatch(root, { kind: "condense", unit: null, factHash: null, contentHash: null, bundle: { nonce, bundleHash: sha256(prompt), prompt }, answer,
         admission: { status: read.every((x) => x.verdict !== "unscorable") ? "read" : "unscorable" },
         extra: { deck, slides: batch.map((c, k) => ({ n: c.slide.n, slideHash: c.slideHash, sourcesHash: c.sourcesHash, sources: c.sources.map((x) => `${x.doc}#${x.id}`), verdict: read[k].verdict, bullets: read[k].bullets })) } });
-      for (const [k, c] of batch.entries()) results.push({ deck, slide: c.slide.n, verdict: read[k].verdict });
       onProgress({ deck, slides: batch.length, dispatch: rec.dispatch, costUsd: answer.costUsd ?? null });
-    }
-  }
+      return batch.map((c, k) => ({ deck, slide: c.slide.n, verdict: read[k].verdict }));
+  });
+  for (const d of done) results.push(...d);
   return results;
 }
 

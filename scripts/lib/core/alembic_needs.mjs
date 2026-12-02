@@ -290,7 +290,9 @@ export async function exportNeeds(root, { changesetId, model = null, gate = null
   const prior = readNeeds(root);
   if ((prior.handins || []).some((h) => h.changesetId === changesetId) || (prior.dropped || []).includes(changesetId)) throw new Error(`changeset ${changesetId} was already handed in: export under a new id (leave out --changeset to get one)`);
   const reader = liveReader(root), chapters = manifestChapters(reader), logText = readLogText(root);
-  if (!gate) { const { runGate } = await import("../skeleton/full_gate.mjs"); gate = runGate(root, { inputsDir }); }
+  // the gate's result is reused when the quick check's wrap-up (or any cached run) just checked exactly this package
+  // (core/gate_cache.mjs, v1.2.0): the export then hands in from the same findings without running the gate again
+  if (!gate) { const { runGate, QUICK_PARALLEL } = await import("../skeleton/full_gate.mjs"); gate = runGate(root, { inputsDir, cache: true, parallel: QUICK_PARALLEL }); }
   const info = unitInfoOf(root, reader);
   const deliverableOf = new Map([...info].map(([k, v]) => [k, v.deliverable])), hash = new Map([...info].map(([k, v]) => [k, v.contentHash]));
   const answered = answeredBases(root);

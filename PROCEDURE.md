@@ -215,6 +215,16 @@ section; its notes come to the digest, and it clears nothing); then `gate.mjs --
 `private/coursewerk/checks/LATEST.md` (its headline first: "Publishable now", or what holds it), with one appended record
 line per run in `checks/<yyyy-mm>.jsonl`; `CHECKED.json` says the level of every page.
 
+**One chapter at a time** (owner 2026-12-01): the normal way is a chapter. `quick_check.mjs --chapter <slug>` reads the
+chapter's sample (a few sections at a time) and the condensation of its cited slides, then runs the light check's fast
+parts on that chapter alone (copyright R1–R4, organization, quick quality, slide fidelity and style, the record's
+integrity) and writes its record (a line in `checks/<yyyy-mm>.jsonl` with the chapter's content hash) and its report
+(`checks/chapters/<slug>.md`). `quick_check.mjs --course` skips every chapter checked and unchanged since, checks the rest
+one by one (each said as done, in a job as a progress line), then the course's wrap-up: the whole gate at the light level
+(course-wide copyright R5–R6, organization across chapters, what the thorough check owes) and the report. Stopping midway
+keeps every finished chapter; the next run goes on from there. `gate.mjs --level light --chapter <slug>` runs a chapter's
+fast parts alone.
+
 **Slides that mirror the study guide.** Each content slide names its study-guide blocks (`<!-- from: blk-… -->` after its
 marker) and copies their graphic units verbatim (ms11-slide-fidelity: a differing formula is a defect, named with the
 nearest source formula; it holds the thorough check). `verify.mjs condense` reads each such slide's bullets against its
@@ -250,6 +260,7 @@ To read or present the materials locally, assemble the framework shells: `script
 | units | `scripts/units.mjs` — begin, index, claim, status, link, relink (after a plan conversion), confirm, reverify, obligations, restamp |
 | verification | `scripts/verify.mjs` — destinations, search, fetch, semi, readmit, absolutes, knowledge, alignment, glance (the light check's quick read), condense (slides against their blocks), correct, revert, corrections, links, status |
 | gate | `scripts/gate.mjs` — `--level light\|thorough` (default: the course's), `--report` (writes `private/coursewerk/checks/`) |
+| quick check | `scripts/quick_check.mjs` — `--chapter <slug>` (one chapter: its quick read, fast checks and report), `--course` (the chapters not checked at their text, then the wrap-up and the report), `--plan` |
 | check level, slide style | `coursewerk.mjs check-level` and `coursewerk.mjs slide-style` — the instructor's settings, in their words |
 | block ids | `scripts/block_ids.mjs --root <pkg> [--mint]` — an FC-02 id on every study-guide `##` section (nothing else changes) |
 | pack | `scripts/pack.mjs` (checks the newest Alembic contract first); `scripts/alembic_check.mjs` checks it on its own |

@@ -355,7 +355,9 @@ test("[req.sitetype.check-tasks] the site type offers two ready-made tasks, Quic
   const def = JSON.parse(fs.readFileSync(path.join(REPO, "site-type", "site-type.json"), "utf8"));
   const quick = def.tasks.find((x) => x.id === "quick-check"), full = def.tasks.find((x) => x.id === "thorough-check");
   assert.equal(quick.title, "Quick check (publishable now)"); assert.equal(full.title, "Thorough check");
-  assert.match(quick.instruction, /gate\.mjs --root work --level light --report/); assert.match(full.instruction, /gate\.mjs --root work --level thorough --report/);
+  // the quick check runs per chapter or for the course (v1.2.0, req.light.chapter): quick_check.mjs writes the light report
+  assert.match(quick.instruction, /quick_check\.mjs --root work --chapter <slug>/); assert.match(quick.instruction, /quick_check\.mjs --root work --course/);
+  assert.match(full.instruction, /gate\.mjs --root work --level thorough --report/);
   assert.match(quick.instruction, /changes no course setting and approves nothing/);
   assert.equal(def.tasks.filter((x) => x.offer).length, 1, "at most one task offers itself: the update");
   for (const x of def.tasks) { assert.ok(x.title.length <= 80 && x.summary.length <= 200 && x.instruction.length <= 4000, x.id); }
@@ -367,7 +369,7 @@ test("[req.sitetype.no-cost] the site type's tasks say nothing of credit or cost
   const keys = (v, at = "") => (v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => [...(Array.isArray(v) ? [] : [`${at}${k}`]), ...keys(x, `${at}${k}.`)]) : []);
   assert.deepEqual(keys(def).filter((k) => COSTLY.test(k.split(".").at(-1))), [], "no cost or credit field anywhere in the definition");
   for (const x of def.tasks) {
-    assert.deepEqual(Object.keys(x).filter((k) => !["id", "title", "summary", "instruction", "who", "offer"].includes(k)), [], x.id);
+    assert.deepEqual(Object.keys(x).filter((k) => !["id", "title", "summary", "instruction", "scopes", "who", "offer"].includes(k)), [], x.id);
     for (const text of [x.title, x.summary, x.instruction]) assert.doesNotMatch(text, /\b(credits?|budgets?|costs?|costly|estimates?|price|spend|spent)\b|\$\s?\d/i, x.id);
   }
   // the job's own instructions (the release's CLAUDE.md, COURSEWERK.md and PROCEDURE.md) name no budget and no price

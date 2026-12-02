@@ -152,6 +152,16 @@ Publish on it. Before finishing a job that checked the course, write the report:
 work --level <the level> --report`, and start your last message with its headline (`work/private/coursewerk/checks/LATEST.md`,
 first line). The report travels with the hand-back; never edit an earlier line of `checks/*.jsonl`.
 
+**The quick check runs one chapter at a time** (`assistant/scripts/quick_check.mjs`): `--chapter <slug>` checks one
+chapter (its quick read, a few sections at a time, then its fast checks and its report,
+`work/private/coursewerk/checks/chapters/<slug>.md`); `--course` checks every chapter not yet checked at its current text,
+one by one, then what concerns the whole course, and writes the report. It prints a `headline`: start your last message
+with it. A task's request may carry a scope line, `Scope: chapter <slug> (<title>)` or `Scope: the whole course`: the
+task's instruction says what to do with it. As each chapter is done, the quick check adds a line to the progress the
+person watches (`alembic progress "<text>"`, or `alembic event progress "<text>"` where Alembic has no `progress`); you
+need not send these yourself. If it stops before the end, what it checked is kept, and the next run goes on from there.
+The export that follows a whole-course quick check reuses its result, so it does not check the course again.
+
 ## What stays the instructor's
 
 Everything `COURSEWERK.md` calls the instructor's act stays the instructor's in a job: approvals, steering, answers,

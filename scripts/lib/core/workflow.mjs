@@ -101,7 +101,9 @@ export function chapterOfFinding(f, unitDeliverable) {
     if (anchor) chs.add(anchor[1]);
   }
   for (const v of [f.evidence?.file, f.evidence?.what, f.evidence?.path].filter((x) => typeof x === "string")) {
-    for (const m of v.matchAll(/(?:study-guide|slides|practice|concepts|assessment-support)\/([a-z0-9-]+)\.md/g)) chs.add(m[1]);
+    // a deck is slides/<chapter>.slides.md (Alembic's name) or slides/<chapter>.md: both name the chapter (v1.2.0: a deck's
+    // finding was read as package-wide)
+    for (const m of v.matchAll(/(?:study-guide|slides|practice|concepts|assessment-support)\/([a-z0-9-]+)(?:\.slides)?\.md/g)) chs.add(m[1]);
     for (const m of v.matchAll(/\b(?:objective|concept|guide|misconception|term)\.([a-z0-9-]+)\./g)) chs.add(m[1]); // a spine anchor names its chapter
   }
   return chs.size === 1 ? [...chs][0] : chs.size ? [...chs] : null;

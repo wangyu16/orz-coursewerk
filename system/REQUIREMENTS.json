@@ -4348,12 +4348,13 @@
       "tiers": [
         "T1"
       ],
-      "statement": "verify.mjs glance reads, per chapter, up to k (default 6) ## sections of the study guide and practice not read since they last changed (the first section of each page first, then picks seeded with the chapter's content hash and run number), one verifier call each asking only for obvious slips (at most 3 items with the passage's exact words); each read is a logged dispatch of kind glance, and coverage is kept in private/coursewerk/checks/glance-coverage.json. Each item whose words the passage holds is, while its section reads as it did, an advisory digest question glance-note (Apply the suggestion / Keep it / Later; Apply is owed to the agent). A glance clears nothing: no evidence, review or re-verification.",
+      "statement": "verify.mjs glance reads, per chapter, up to k (default 6) ## sections of the study guide and practice not read since they last changed (the first section of each page first, then picks seeded with the chapter's content hash and run number), one verifier call each asking only for obvious slips (at most 3 items with the passage's exact words); each read is a logged dispatch of kind glance, and coverage is kept in private/coursewerk/checks/glance-coverage.json. Each item whose words the passage holds is, while its section reads as it did, an advisory digest question glance-note (Apply the suggestion / Keep it / Later; Apply is owed to the agent). A glance clears nothing: no evidence, review or re-verification. The reads run up to `concurrency` at a time (verify.mjs --parallel, default 3; the library's default 1), with the same records, log entries and coverage as one at a time; results keep the sample's order. verify.mjs condense runs its batches the same way.",
       "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
       "status": "closed",
       "evidence": {
         "T1": [
-          "tests/light-check.test.mjs"
+          "tests/light-check.test.mjs",
+          "tests/light-chapter.test.mjs"
         ]
       }
     },
@@ -4378,12 +4379,13 @@
       "tiers": [
         "T1"
       ],
-      "statement": "The site type definition (since 1.0.0-dev.4) offers two ready-made tasks beside the update: quick-check, Quick check (publishable now), whose instruction runs the light level and writes the report (gate.mjs --root work --level light --report), and thorough-check, Thorough check, at the thorough level; neither changes a course setting or approves anything, and the update stays the only offered task.",
+      "statement": "The site type definition (since 1.0.0-dev.4) offers two ready-made tasks beside the update: quick-check, Quick check (publishable now), and thorough-check, Thorough check, at the thorough level (gate.mjs --root work --level thorough --report); neither changes a course setting or approves anything, and the update stays the only offered task. Since 1.0.0-dev.6 the Quick check declares scopes [\"chapter\", \"course\"] (content-neutral; Alembic writes the job's scope line, Scope: chapter <slug> (<title>) or Scope: the whole course) and its instruction says what to do for each: one chapter, quick_check.mjs --root work --chapter <slug>; the whole course, quick_check.mjs --root work --course, not started again in the job unless it says again: true. The Thorough check declares no scopes (the whole course only).",
       "source": "owner 2026-11-29 (design/2026-11-29-light-check-slides-plotly.md: all ten questions as recommended, except copyright is a warning, never a gate)",
       "status": "closed",
       "evidence": {
         "T1": [
-          "tests/light-check.test.mjs"
+          "tests/light-check.test.mjs",
+          "tests/light-chapter.test.mjs"
         ]
       }
     },
@@ -4393,12 +4395,87 @@
       "tiers": [
         "T1"
       ],
-      "statement": "Coursewerk does not concern itself with credit or cost. The site type definition (1.0.0-dev.5) carries no cost or credit field anywhere: its tasks have only id, title, summary, instruction, who and offer (no size, budget, credit or estimate), and no task's title, summary or instruction names a budget, a cost, a credit or a price. The job's own instructions (alembic-job/CLAUDE.md, CLAUDE.md, PROCEDURE.md) name no budget and no price. Coursewerk's internal model-usage records (costUsd on a dispatch record or a check record) are its own accounting and stay.",
+      "statement": "Coursewerk does not concern itself with credit or cost. The site type definition (since 1.0.0-dev.5) carries no cost or credit field anywhere: its tasks have only id, title, summary, instruction, scopes (since 1.0.0-dev.6), who and offer (no size, budget, credit or estimate), and no task's title, summary or instruction names a budget, a cost, a credit or a price. The job's own instructions (alembic-job/CLAUDE.md, CLAUDE.md, PROCEDURE.md) name no budget and no price. Coursewerk's internal model-usage records (costUsd on a dispatch record or a check record) are its own accounting and stay.",
       "source": "owner 2026-12-01 (Coursewerk does not care about credit or cost; Alembic accepts tasks without size and ignores it)",
       "status": "closed",
       "evidence": {
         "T1": [
           "tests/light-check.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.chapter",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "The light check runs on one chapter (lib/core/chapter_check.mjs; quick_check.mjs --chapter <slug>, gate.mjs --level light --chapter <slug>): the four light modules (ms11-slide-fidelity, ms12-slide-style, ms14-copyright, ms15-quick-quality), each run by the runner as always, on a snapshot holding only the chapter's pages (study guide, slides, practice, plan, unit folders, documents declared for it), its assets (its folder and every local asset its pages show, with descriptions) and the course files they read (alembic.json, FOUNDATION, coursewerk.json, PROVENANCE, DOCUMENTS and the declared documents); plus the record's integrity (the decision log, the unit records) and the chapter's unindexed edits, quick-read and condensation notes. Every package-wide integrity finding is kept and holds Publish; every other finding is kept only when it concerns the chapter (its files, units or name), and the course-only kinds (org-asset-place, rights-source-unrecorded, rights-attribution-stale) are the wrap-up's. The light modules' findings for the chapter are the whole gate's for that chapter. The thorough check has no chapter scope. Each chapter check appends a record to private/coursewerk/checks/<yyyy-mm>.jsonl with scope {chapter}, the chapter's content hash (its pages, assets and the provenance items naming its assets), the chapter check's version and whether its quick read ran, and rewrites private/coursewerk/checks/chapters/<slug>.md; a course report (lastRecord) is never a chapter's. A deck's finding (slides/<chapter>.slides.md or slides/<chapter>.md) names its chapter.",
+      "source": "owner 2026-12-01 (a whole-course Quick check of General Chemistry, 19 chapters, ran 30 minutes and was cut off; per chapter is the normal way, about 2-3 minutes; the whole course skips what is done, says each chapter as done, then a wrap-up; at most about an hour)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-chapter.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.course-run",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "quick_check.mjs --course checks, in course order, every chapter whose last record is not current (made at its present content hash, by this chapter check, with its quick read done), skipping the rest as unchanged; each chapter is its quick read (glance, and condense for its cited slides) then its chapter check and record, said as done in a progress line (chapter i of N, its copyright items and notes); when every chapter is current, the wrap-up runs the whole gate at the light level (cached for the export) and writes the course report, which says how many chapters were checked, in this run and unchanged. It starts no chapter after --minutes (default 15; one chapter always runs) and, when Alembic gives the job's end (ALEMBIC_JOB_DEADLINE), none that could not finish 6 minutes before it; a run that stops says complete: false, what remains, why it stopped and whether to run again in this job (again: only when the command's own time, not the job's, stopped it), and every finished chapter stays checked.",
+      "source": "owner 2026-12-01 (a whole-course Quick check of General Chemistry, 19 chapters, ran 30 minutes and was cut off; per chapter is the normal way, about 2-3 minutes; the whole course skips what is done, says each chapter as done, then a wrap-up; at most about an hour)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-chapter.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.light.progress",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "A progress line (lib/core/progress.mjs) is one plain line of at most 200 characters sent through the job's helper: alembic progress <text>, else (a helper that answers with its usage) alembic event progress <text>, else nothing; COURSEWERK_PROGRESS=off sends nothing; a failure never stops a check.",
+      "source": "owner 2026-12-01 (a whole-course Quick check of General Chemistry, 19 chapters, ran 30 minutes and was cut off; per chapter is the normal way, about 2-3 minutes; the whole course skips what is done, says each chapter as done, then a wrap-up; at most about an hour)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-chapter.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.runner.parallel",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "The runner may run modules up to `parallel` at a time (default 1, COURSEWERK_MODULE_PARALLEL; the quick check, its wrap-up and the export use up to 4, never more than the machine's processors), each exactly as one at a time (run, then recheck in a fresh process, own process group, own snapshot copy). The findings are the same as one at a time. The package's tree is compared before and after the batch: any change discards the batch's results, is a package-changed-during-run defect (writer unknown), and the modules run again one at a time, where a write is attributed (module-wrote-package).",
+      "source": "owner 2026-12-01 (a whole-course Quick check of General Chemistry, 19 chapters, ran 30 minutes and was cut off; per chapter is the normal way, about 2-3 minutes; the whole course skips what is done, says each chapter as done, then a wrap-up; at most about an hour)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-chapter.test.mjs"
+        ]
+      }
+    },
+    {
+      "id": "req.gate.cache",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "runGate(…, { cache: true }) reuses a result kept outside the package (the temp directory, or COURSEWERK_GATE_CACHE) only for the same key: the package's tree identity (every file, symlink and the git state the log checks read) less private/coursewerk/checks/, the host record, the inputs corpus's identity, the checkpoint, the profile and Coursewerk's version. The level is applied after (the findings are the same at both levels). A check report written from a result does not change the key; any other change does. The quick check's wrap-up and the export (alembic_needs.mjs export) use it, so the export after a whole-course quick check does not run the gate again. Without cache, runGate is as before.",
+      "source": "owner 2026-12-01 (a whole-course Quick check of General Chemistry, 19 chapters, ran 30 minutes and was cut off; per chapter is the normal way, about 2-3 minutes; the whole course skips what is done, says each chapter as done, then a wrap-up; at most about an hour)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/light-chapter.test.mjs"
         ]
       }
     },

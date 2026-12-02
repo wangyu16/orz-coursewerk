@@ -48,6 +48,11 @@ need that version:
   and reviews again under them (fail closed). The job release needs orz-markdown 2.10 or later (`splitBlocks`, ≥ 2.8);
   `package.json` says so.
 
+- **Chapter check records** (v1.2.0, `req.light.chapter`): a package checked by v1.2.0 may hold chapter records in
+  `private/coursewerk/checks/<yyyy-mm>.jsonl` (lines with `scope: { chapter }`) and `checks/chapters/<slug>.md`. v1.1.x
+  reads its own last report from that file and would take a chapter line for the course's last report (only the quick
+  read's tally since the last report is affected: nothing is cleared or held by it); v1.2.0 skips chapter lines there.
+
 ## The contract with Alembic (FC-16 v1)
 Coursewerk is hosted by Alembic under the orz family's contract **FC-16 v1, the Coursewerk ↔ Alembic hosting
 contract**: [`docs/FC-16-v1.md`](https://github.com/wangyu16/orz-family/blob/main/docs/FC-16-v1.md) in the orz-family
@@ -66,8 +71,16 @@ FC-16 wins.
 - **Release pin:** Alembic pins a Coursewerk job release by checksum per site type (`oer-course@1`), at
   v1.0.5 or later (compact review records, above).
 - **Site type definition:** `site-type/site-type.json`, under the family's SITE-TYPE-CONTRACT (draft 15); Alembic
-  vendors it by checksum. Its version is `1.0.0-dev.5` (its tasks carry no `size`: Coursewerk names no credit or
-  cost; Alembic ignores the field) until the cut-over tags `1.0.0`.
+  vendors it by checksum. Its version is `1.0.0-dev.6` (its tasks carry no `size`: Coursewerk names no credit or
+  cost; Alembic ignores the field) until the cut-over tags `1.0.0`. Since `1.0.0-dev.6` the Quick check declares
+  `scopes: ["chapter", "course"]`: an Alembic whose schema does not know `scopes` (its task schema is strict) refuses
+  the definition, so Alembic must accept `scopes` before it vendors `1.0.0-dev.6`. The job's request then carries the
+  scope line `Scope: chapter <slug> (<title>)` or `Scope: the whole course`; without one, the instruction checks the
+  whole course.
+- **Progress lines** (v1.2.0): the quick check sends one plain line per chapter through the job's helper,
+  `alembic progress "<text>"`, falling back to `alembic event progress "<text>"` on an Alembic without that command,
+  and to nothing outside a job. `ALEMBIC_JOB_DEADLINE` (an ISO time or epoch seconds), when Alembic sets it in the
+  job, is the job's end: no chapter is started that could not finish six minutes before it. Both are optional.
 - **From a computer:** `scripts/alembic_transfer.mjs send` prepares a course folder as the zip Alembic's Door E takes
   ("Bring in a course from my computer", or "Bring it back" for a folder Alembic handed out) and prints the page to
   open; `take` prints where to download a course. Coursewerk holds no credentials and uploads nothing.

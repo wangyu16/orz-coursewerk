@@ -35,6 +35,7 @@ import { honouredDemotions, honouredDisables, honouredPromotions } from "./promo
 import { standardRegistry } from "../records/registry.mjs";
 import { validateManifest } from "./manifest.mjs";
 import { createSnapshot, treeId } from "./snapshot.mjs";
+import { hostRunAll } from "./module_batch.mjs";
 
 export const SKELETON = "skeleton";
 const RANK = { experimental: 0, trial: 1, stable: 2 };
@@ -79,7 +80,7 @@ function host(mode, file, dir, timeoutMs, draftsFile) {
 }
 
 /** run() then, in a fresh process, recheck() for each draft of a defect kind. */
-function hostRun(file, snapshotText, timeoutMs) {
+export function hostRun(file, snapshotText, timeoutMs) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "coursewerk-module-"));
   try {
     fs.writeFileSync(path.join(dir, "snapshot.json"), snapshotText);
@@ -111,8 +112,16 @@ function hostRun(file, snapshotText, timeoutMs) {
  * @param {object} o.registry    the package's module registry
  * @param {string} [o.moduleDir] where module files live (the harness's scripts/modules by default)
  */
-export function runCheckpoint({ root, checkpoint, profile, registry = { schemaVersion: 1, modules: [], __noStandard: true }, moduleDir = DEFAULT_MODULE_DIR, timeoutMs = null, inputsDir = null }) {
-  const snapshot = createSnapshot(root, { profile, checkpoint, inputsDir });
+// `include` and `only` (a chapter's light check, core/chapter_check.mjs; req.light.chapter): the snapshot holds only the
+// paths `include` keeps, and only the registered modules named in `only` run (the others are skipped with reason "scope").
+// The registry's own checks (dropped, promoted, demoted modules) are made as for every run.
+// `parallel` (v1.2.0, owner 2026-12-01: a quick check in minutes): run up to that many modules at once, each still in its own
+// processes exactly as one at a time (module_batch.mjs). The tree is compared before and after the whole batch: if anything
+// changed, the batch's results are discarded, the change is a package-changed-during-run defect (writer unknown), and the
+// modules run again one at a time, where a write is attributed as always. Default 1 (COURSEWERK_MODULE_PARALLEL), one at a time.
+export function runCheckpoint({ root, checkpoint, profile, registry = { schemaVersion: 1, modules: [], __noStandard: true }, moduleDir = DEFAULT_MODULE_DIR, timeoutMs = null, inputsDir = null, include = null, only = null, parallel = null }) {
+  parallel = Math.max(1, Math.min(8, Number(parallel ?? process.env.COURSEWERK_MODULE_PARALLEL ?? 1) || 1));
+  const snapshot = createSnapshot(root, { profile, checkpoint, inputsDir, include });
   timeoutMs ??= moduleTimeoutMs(snapshot.paths.length);
   const findings = [];
   const wiring = { checkpoint, profile, basis: snapshot.id, ran: [], skipped: [], produced: {}, discarded: [], manifests: {} };
@@ -148,16 +157,34 @@ export function runCheckpoint({ root, checkpoint, profile, registry = { schemaVe
   const noteUnattributed = () => { if (!unattributed) { unattributed = true;
     findings.push(skeletonFinding(snapshot.id, "package-changed-during-run", "defect", { type: "rule", rule: "the package does not change while the checkpoint runs", note: "writer unknown" })); } };
   try {
+    const jobs = [];
     for (const entry of registry.modules) {
       if (!entry.enabled) { wiring.skipped.push({ name: entry.name, reason: "disabled" }); continue; }
+      if (only && !only.includes(entry.name)) { wiring.skipped.push({ name: entry.name, reason: "scope" }); continue; }
       const file = moduleFile(entry.name, moduleDir);
       if (!file) { findings.push(skeletonFinding(snapshot.id, "module-missing", "obligation", { type: "missing", what: `the registered module ${entry.name} is not installed in the harness` })); continue; }
+      jobs.push({ entry, file });
+    }
+    let batch = null;
+    if (parallel > 1 && jobs.length > 1) {
       const before = treeId(root);
       if (before !== lastTree) noteUnattributed();
-      const out = hostRun(file, snapshotText, timeoutMs);
+      const outs = hostRunAll(jobs.map((j) => j.file), snapshotText, timeoutMs, parallel);
       const after = treeId(root);
-      const wrote = after !== before;
+      if (after !== before) noteUnattributed(); else if (outs) batch = outs;
       lastTree = after;
+    }
+    for (const [i, { entry, file }] of jobs.entries()) {
+      let out, wrote = false;
+      if (batch) out = batch[i];
+      else {
+        const before = treeId(root);
+        if (before !== lastTree) noteUnattributed();
+        out = hostRun(file, snapshotText, timeoutMs);
+        const after = treeId(root);
+        wrote = after !== before;
+        lastTree = after;
+      }
       if (out.error && !wrote) {
         findings.push(skeletonFinding(snapshot.id, "module-failed", "obligation", { type: "missing", what: `a completed run of ${entry.name} at ${checkpoint} (${out.error})${out.timedOut ? ": nothing it checks was checked" : ""}`, ...(out.timedOut ? { timedOut: true, limitSeconds: Math.round(timeoutMs / 1000) } : {}) }));
         wiring.ran.push({ name: entry.name, ok: false, ...(out.timedOut ? { timedOut: true } : {}) }); continue;
