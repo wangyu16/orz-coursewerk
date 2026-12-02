@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "planId": "49f0bb314f664d544e0ad04e28d86bfaa6724d629809c62c751d819f4f471062",
+  "baseRef": "main",
+  "baseTip": "68edb5abc6c5e58c42624e09de809d9ad4f5ee74",
+  "baseCommit": "68edb5abc6c5e58c42624e09de809d9ad4f5ee74",
+  "reviewedHead": "e638cb73266b8dc24b026fef7509041fae599838",
+  "changed": [
+    "CHANGELOG.md",
+    "COMPATIBILITY.md",
+    "PROCEDURE.md",
+    "VERSION",
+    "alembic-job/CLAUDE.md",
+    "scripts/gate.mjs",
+    "scripts/lib/core/alembic_needs.mjs",
+    "scripts/lib/core/chapter_check.mjs",
+    "scripts/lib/core/check_report.mjs",
+    "scripts/lib/core/gate_cache.mjs",
+    "scripts/lib/core/job_release.mjs",
+    "scripts/lib/core/progress.mjs",
+    "scripts/lib/core/workflow.mjs",
+    "scripts/lib/skeleton/full_gate.mjs",
+    "scripts/lib/skeleton/module_batch.mjs",
+    "scripts/lib/skeleton/module_batch_host.mjs",
+    "scripts/lib/skeleton/runner.mjs",
+    "scripts/lib/skeleton/snapshot.mjs",
+    "scripts/lib/verify/condense.mjs",
+    "scripts/lib/verify/dispatch.mjs",
+    "scripts/lib/verify/glance.mjs",
+    "scripts/quick_check.mjs",
+    "scripts/verify.mjs",
+    "site-type/site-type.json",
+    "system/REQUIREMENTS.json",
+    "tests/light-chapter.test.mjs",
+    "tests/light-check.test.mjs",
+    "tests/site-type-assets.test.mjs"
+  ],
+  "requiredReview": [
+    ".github/workflows/pages.yml",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "COMPATIBILITY.md",
+    "FEATURES.md",
+    "PROCEDURE.md",
+    "README.md",
+    "VERSION",
+    "alembic-job/CLAUDE.md",
+    "docs/coherence-index.md",
+    "format-contracts/deliverables.md",
+    "package.json",
+    "scripts/attest_visual_review.mjs",
+    "scripts/bind_key_fact_review.mjs",
+    "scripts/build_carriers.mjs",
+    "scripts/capture_media_evidence.mjs",
+    "scripts/capture_rights_evidence.mjs",
+    "scripts/check_assurance.mjs",
+    "scripts/check_oer.mjs",
+    "scripts/data/license-texts.json",
+    "scripts/gate.mjs",
+    "scripts/generate_attribution.mjs",
+    "scripts/index_components.mjs",
+    "scripts/lib/assurance.mjs",
+    "scripts/lib/coherence.mjs",
+    "scripts/lib/contract.mjs",
+    "scripts/lib/core/alembic_needs.mjs",
+    "scripts/lib/core/chapter_check.mjs",
+    "scripts/lib/core/check_report.mjs",
+    "scripts/lib/core/gate_cache.mjs",
+    "scripts/lib/core/job_release.mjs",
+    "scripts/lib/core/progress.mjs",
+    "scripts/lib/core/workflow.mjs",
+    "scripts/lib/key_fact_review.mjs",
+    "scripts/lib/rights_preflight.mjs",
+    "scripts/lib/skeleton/full_gate.mjs",
+    "scripts/lib/skeleton/module_batch.mjs",
+    "scripts/lib/skeleton/module_batch_host.mjs",
+    "scripts/lib/skeleton/runner.mjs",
+    "scripts/lib/skeleton/snapshot.mjs",
+    "scripts/lib/source_record.mjs",
+    "scripts/lib/verify/condense.mjs",
+    "scripts/lib/verify/dispatch.mjs",
+    "scripts/lib/verify/glance.mjs",
+    "scripts/lib/visual_review.mjs",
+    "scripts/pack.mjs",
+    "scripts/prepare_source_corpus.mjs",
+    "scripts/prepare_wikipedia_topic.mjs",
+    "scripts/quick_check.mjs",
+    "scripts/revision_impact.mjs",
+    "scripts/verify.mjs",
+    "site-type/site-type.json",
+    "site/assets/orz.svg",
+    "site/assets/showcase-plate-tectonics-course.png",
+    "site/assets/showcase-plate-tectonics-slides.png",
+    "site/assets/showcase-plate-tectonics-study-guide.png",
+    "site/index.html",
+    "site/styles.css",
+    "skills/oer-qa/SKILL.md",
+    "system/CLAIMS.json",
+    "system/QUALITY_PROFILES.json",
+    "system/REQUIREMENTS.json",
+    "templates/foundation.personal.example.json",
+    "templates/foundation.public-oer.example.json",
+    "templates/foundation.restricted.example.json",
+    "templates/key-fact-review.example.json",
+    "templates/media-plan.example.json",
+    "templates/provenance.example.json",
+    "templates/source-corpus.example.json",
+    "templates/source-record.example.json",
+    "templates/visual-review.example.json",
+    "tests/assurance.test.mjs",
+    "tests/carriers.test.mjs",
+    "tests/evidence-tools.test.mjs",
+    "tests/light-chapter.test.mjs",
+    "tests/light-check.test.mjs",
+    "tests/qa.test.mjs",
+    "tests/reviews.test.mjs",
+    "tests/site-type-assets.test.mjs",
+    "tests/site.test.mjs"
+  ],
+  "reviewed": [
+    ".github/workflows/pages.yml",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "COMPATIBILITY.md",
+    "FEATURES.md",
+    "PROCEDURE.md",
+    "README.md",
+    "VERSION",
+    "alembic-job/CLAUDE.md",
+    "docs/coherence-index.md",
+    "format-contracts/deliverables.md",
+    "package.json",
+    "scripts/attest_visual_review.mjs",
+    "scripts/bind_key_fact_review.mjs",
+    "scripts/build_carriers.mjs",
+    "scripts/capture_media_evidence.mjs",
+    "scripts/capture_rights_evidence.mjs",
+    "scripts/check_assurance.mjs",
+    "scripts/check_oer.mjs",
+    "scripts/data/license-texts.json",
+    "scripts/gate.mjs",
+    "scripts/generate_attribution.mjs",
+    "scripts/index_components.mjs",
+    "scripts/lib/assurance.mjs",
+    "scripts/lib/coherence.mjs",
+    "scripts/lib/contract.mjs",
+    "scripts/lib/core/alembic_needs.mjs",
+    "scripts/lib/core/chapter_check.mjs",
+    "scripts/lib/core/check_report.mjs",
+    "scripts/lib/core/gate_cache.mjs",
+    "scripts/lib/core/job_release.mjs",
+    "scripts/lib/core/progress.mjs",
+    "scripts/lib/core/workflow.mjs",
+    "scripts/lib/key_fact_review.mjs",
+    "scripts/lib/rights_preflight.mjs",
+    "scripts/lib/skeleton/full_gate.mjs",
+    "scripts/lib/skeleton/module_batch.mjs",
+    "scripts/lib/skeleton/module_batch_host.mjs",
+    "scripts/lib/skeleton/runner.mjs",
+    "scripts/lib/skeleton/snapshot.mjs",
+    "scripts/lib/source_record.mjs",
+    "scripts/lib/verify/condense.mjs",
+    "scripts/lib/verify/dispatch.mjs",
+    "scripts/lib/verify/glance.mjs",
+    "scripts/lib/visual_review.mjs",
+    "scripts/pack.mjs",
+    "scripts/prepare_source_corpus.mjs",
+    "scripts/prepare_wikipedia_topic.mjs",
+    "scripts/quick_check.mjs",
+    "scripts/revision_impact.mjs",
+    "scripts/verify.mjs",
+    "site-type/site-type.json",
+    "site/assets/orz.svg",
+    "site/assets/showcase-plate-tectonics-course.png",
+    "site/assets/showcase-plate-tectonics-slides.png",
+    "site/assets/showcase-plate-tectonics-study-guide.png",
+    "site/index.html",
+    "site/styles.css",
+    "skills/oer-qa/SKILL.md",
+    "system/CLAIMS.json",
+    "system/QUALITY_PROFILES.json",
+    "system/REQUIREMENTS.json",
+    "templates/foundation.personal.example.json",
+    "templates/foundation.public-oer.example.json",
+    "templates/foundation.restricted.example.json",
+    "templates/key-fact-review.example.json",
+    "templates/media-plan.example.json",
+    "templates/provenance.example.json",
+    "templates/source-corpus.example.json",
+    "templates/source-record.example.json",
+    "templates/visual-review.example.json",
+    "tests/assurance.test.mjs",
+    "tests/carriers.test.mjs",
+    "tests/evidence-tools.test.mjs",
+    "tests/light-chapter.test.mjs",
+    "tests/light-check.test.mjs",
+    "tests/qa.test.mjs",
+    "tests/reviews.test.mjs",
+    "tests/site-type-assets.test.mjs",
+    "tests/site.test.mjs"
+  ],
+  "impactedClaims": [
+    "claim.accessibility.floor",
+    "claim.authorship.accountable",
+    "claim.carriers.honest-portability",
+    "claim.carriers.three-shapes",
+    "claim.coherence.anchors",
+    "claim.coherence.claims",
+    "claim.coherence.index-fresh",
+    "claim.coherence.prerequisites",
+    "claim.coherence.revisions",
+    "claim.control.coverage",
+    "claim.control.overrides",
+    "claim.format.contracts",
+    "claim.git.visible-edits",
+    "claim.language.editorial",
+    "claim.media.decision",
+    "claim.provenance.complete",
+    "claim.release.fail-closed",
+    "claim.release.measured-vs-declared",
+    "claim.review.blind-bundle",
+    "claim.review.key-facts",
+    "claim.revision.propagation",
+    "claim.rights.verified",
+    "claim.source.comparison",
+    "claim.trust.consistency",
+    "claim.trust.immutable",
+    "claim.website.published",
+    "claim.website.showcase"
+  ],
+  "testResults": [
+    {
+      "path": "tests/anchors.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/assurance.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/audit-round-2.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/audit-round-3.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/audit-round-4.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/blind_bundle.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/carriers.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/check-oer-consistency.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/check-oer-control.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/check-oer-revision.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/check-oer-semantic.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/claims.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/classify.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/coherence-claims.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/consistency.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/escalation.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/evidence-tools.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/fingerprint.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/immutable.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/index-freshness.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/integration-study-pairs.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/key-fact-bindings.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/overrides.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/propagate-cli.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/propagate.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/qa.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/range.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/reviews.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/semantic-index-artifact.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/site.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/spine.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/terms.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/units.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/unverifiable_quotation.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/usage-e2e.test.mjs",
+      "status": "passed"
+    },
+    {
+      "path": "tests/wiring.test.mjs",
+      "status": "passed"
+    }
+  ],
+  "attestation": "v1.2.0 (minor): the Quick check one chapter at a time (owner 2026-12-01). New: scripts/quick_check.mjs, lib/core/chapter_check.mjs, gate_cache.mjs, progress.mjs, skeleton/module_batch(.mjs|_host.mjs), gate.mjs --chapter, glance/condense concurrency, runner `parallel` and snapshot `include`, chapterOfFinding fix for slides/<ch>.slides.md, check_report chapter lines skipped by lastRecord, export uses the cached gate result; site type 1.0.0-dev.6 (quick-check scopes [chapter, course], per-scope instruction). Reviewed every required-review file: the shared runner/gate paths behave as before at their defaults (parallel 1, no include, no cache); the docs (PROCEDURE, job CLAUDE.md, COMPATIBILITY, CHANGELOG) describe the change. Tests: full suite 1364/1365 under lockf --test-concurrency=2 before the index (the one failure: system-index, pending this index); after the commit and index, system-index, index-freshness, light-chapter, light-check, site-type-assets and job-release 47/47. No AI calls were made.",
+  "generatedIndexHash": "295a3273149d472f558334953a242cce29f92cdd0ab0a1513f821f49eafab88c",
+  "acceptedAt": "2026-12-02T13:25:10.214Z"
+}
