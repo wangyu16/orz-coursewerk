@@ -212,12 +212,15 @@ test("[req.light.chapter] a deck's finding names its chapter (slides/<chapter>.s
   assert.equal(chapterOfFinding({ units: [], evidence: { note: "x" } }, new Map()), null);
 });
 
-test("[req.sitetype.check-tasks] the Quick check can be started on a chapter or the course (scopes), and its instruction says what to do for each", () => {
+test("[req.sitetype.check-tasks] [req.job.one-command] the Quick check and the Thorough check can be started on a chapter or the course (scopes); each instruction is one command for each scope line", () => {
   const def = JSON.parse(fs.readFileSync(path.join(REPO, "site-type", "site-type.json"), "utf8"));
   const quickTask = def.tasks.find((x) => x.id === "quick-check"), full = def.tasks.find((x) => x.id === "thorough-check");
-  assert.deepEqual(quickTask.scopes, ["chapter", "course"]);
-  assert.equal(full.scopes, undefined, "the thorough check is unchanged: the whole course only");
-  assert.match(quickTask.instruction, /Scope: chapter <slug> \(<title>\)/); assert.match(quickTask.instruction, /Scope: the whole course/);
-  assert.match(quickTask.instruction, /do not start it again in this job/);
-  assert.ok(quickTask.instruction.length <= 4000 && quickTask.summary.length <= 200);
+  for (const [task, cmd] of [[quickTask, "quick_check_job.mjs"], [full, "thorough_check_job.mjs"]]) {
+    assert.deepEqual(task.scopes, ["chapter", "course"]);
+    assert.match(task.instruction, /Scope: chapter <slug> \(<title>\)/); assert.match(task.instruction, /Scope: the whole course/);
+    assert.ok(task.instruction.includes(`node assistant/scripts/${cmd} --scope chapter <slug>`) && task.instruction.includes(`node assistant/scripts/${cmd} --scope course`));
+    assert.match(task.instruction, /ONE command/); assert.match(task.instruction, /Run nothing else/); assert.match(task.instruction, /"again": true/);
+    assert.ok(!/gate\.mjs|quick_check\.mjs --root|alembic push|alembic handin/.test(task.instruction), "the job's steps are the command's, not the agent's");
+    assert.ok(task.instruction.length <= 4000 && task.summary.length <= 200);
+  }
 });

@@ -66,5 +66,5 @@ test("the course details include a course number and a term, both optional lines
   ]);
   // every detail has exactly the fields Alembic's strict schema accepts, and none is required
   for (const d of def.details) assert.deepEqual(Object.keys(d).sort(), ["id", "label", "max", "type"], d.id);
-  assert.equal(def.version, "1.0.0-dev.6", "a changed definition is a new version (Alembic vendors it by checksum)");
+  assert.equal(def.version, "1.0.0-dev.7", "a changed definition is a new version (Alembic vendors it by checksum)");
 });

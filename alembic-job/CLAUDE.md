@@ -5,6 +5,22 @@ the course is a plain folder, `work/`, with no git. These instructions say only 
 For everything else (what Coursewerk promises, whose acts are whose, the rules that never bend), read
 `assistant/COURSEWERK.md`, Coursewerk's main instructions, and then `assistant/PROCEDURE.md`.
 
+## A check is one command
+
+The **Quick check** and the **Thorough check** (the course's ready-made tasks) are each ONE command, which does every step
+below by itself: it gets the course, records the instructor's answers, indexes, makes the mechanical fixes that are yours,
+checks, saves the work and hands the questions in, and tells the person each step as it goes. For such a task, run only the
+command its instruction names, for the request's Scope line, and write the instructor's message from its output:
+
+```bash
+node assistant/scripts/quick_check_job.mjs --scope chapter <slug>      # Scope: chapter <slug> (<title>)
+node assistant/scripts/quick_check_job.mjs --scope course              # Scope: the whole course, or no Scope line
+node assistant/scripts/thorough_check_job.mjs --scope chapter <slug>   # the same for the Thorough check
+```
+
+It prints one short summary (JSON). Run it again only when the summary says `"again": true`. If it says `"ok": false`, say
+what its message says, and run nothing else. The rest of this file is for every other task.
+
 ## Rules of the job
 
 - `assistant/` is read-only. Never change anything in it.
@@ -161,6 +177,12 @@ task's instruction says what to do with it. As each chapter is done, the quick c
 person watches (`alembic progress "<text>"`, or `alembic event progress "<text>"` where Alembic has no `progress`); you
 need not send these yourself. If it stops before the end, what it checked is kept, and the next run goes on from there.
 The export that follows a whole-course quick check reuses its result, so it does not check the course again.
+
+**The thorough check builds on the quick check** (`assistant/scripts/thorough_check.mjs`, and the one command above): for each
+chapter it reuses what the quick check found that is still valid at the chapter's text, sends only what the chapter still
+owes to the blind reviewer, and skips a chapter checked thoroughly and unchanged since; then it runs every check at the
+thorough level once. Its chapter records (`checks/chapters/<slug>.thorough.md`, and a line in `checks/<yyyy-mm>.jsonl`) name
+the quick check's record they built on. There is no source corpus in a job, so the facts' evidence stays owed there.
 
 ## What stays the instructor's
 

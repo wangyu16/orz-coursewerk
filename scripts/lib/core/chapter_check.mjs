@@ -101,6 +101,23 @@ function concernsChapter(f, ch, mine, deliverableOf) {
   return c === ch || (Array.isArray(c) && c.length === 1 && c[0] === ch);
 }
 
+/** Which findings a chapter's result keeps: every finding of the package-wide integrity kinds (it holds Publish at either
+ *  scope), and everything else that concerns the chapter, but what only the whole course can tell. */
+const chapterKeep = (ch, mine, deliverableOf) => (f) => (f.module === "skeleton" && INTEGRITY_KINDS.has(f.kind)) || (!COURSE_ONLY_KINDS.has(f.kind) && concernsChapter(f, ch, mine, deliverableOf));
+
+/**
+ * The findings of a whole-course result that a chapter's result holds (v1.3.0: a chapter's thorough verdict and the
+ * hand-in of a chapter's check): the same selection as the chapter's light check. Course-only kinds are kept when
+ * `courseOnly` is true (the thorough verdict reads the whole gate, where they were raised for every chapter at once).
+ */
+export function chapterFindingsOf(root, ch, findings, { reader = liveReader(root), files = walk(root), courseOnly = false } = {}) {
+  const { pages, assets } = chapterFiles(root, ch, { files, reader });
+  const mine = new Set([...pages, ...assets]);
+  const info = unitInfoOf(root, reader), deliverableOf = new Map([...info].map(([k, v]) => [k, v.deliverable]));
+  const keep = chapterKeep(ch, mine, deliverableOf);
+  return findings.filter((f) => keep(f) || (courseOnly && COURSE_ONLY_KINDS.has(f.kind) && concernsChapter(f, ch, mine, deliverableOf)));
+}
+
 /**
  * The chapter's light check (deterministic, no AI): { chapter, title, hash, basis, findings, gate, light, wiring, level }.
  * Every finding of the package-wide integrity kinds is kept (it holds Publish at either scope); everything else only when it
@@ -121,8 +138,7 @@ export function runChapterCheck(root, ch, { profile = null, parallel = QUICK_PAR
   const info = unitInfoOf(root, reader), deliverableOf = new Map([...info].map(([k, v]) => [k, v.deliverable]));
   const core = [...unindexedFindings(root, reader, basis), ...glanceFindings(root, reader, basis), ...condenseFindings(root, reader, basis),
     ...unitRecordFindings(root, basis), ...logRecordFindings(root, basis), ...logFindings(root, basis)];
-  const keep = (f) => (f.module === "skeleton" && INTEGRITY_KINDS.has(f.kind)) || (!COURSE_ONLY_KINDS.has(f.kind) && concernsChapter(f, ch, mine, deliverableOf));
-  const findings = [...run.findings, ...core].filter(keep);
+  const findings = [...run.findings, ...core].filter(chapterKeep(ch, mine, deliverableOf));
   const maturityOf = (name) => run.wiring.ran.find((r) => r.name === name)?.maturity || "stable";
   const gate = evaluateGate({ findings, maturityOf, approvalProblems: [] });
   const r = atLevel({ checkpoint: "V8", profile, basis, findings, approvalProblems: [], gate, wiring: run.wiring, maturityOf }, "light");
@@ -183,15 +199,16 @@ export function writeChapterReport(root, { record, markdown }) {
   return { record: rec, report: `${CHAPTER_REPORTS}/${record.scope.chapter}.md` };
 }
 
-/** The last chapter record of each chapter: Map(slug → record). */
-export function chapterRecords(root) {
+/** The last chapter record of each chapter at a level (light: the quick check's; thorough: the thorough check's, v1.3.0):
+ *  Map(slug → record). */
+export function chapterRecords(root, { level = "light" } = {}) {
   const dir = recordFile(root, CHECKS_DIR), out = new Map();
   if (!fs.existsSync(dir)) return out;
   const key = (f) => { const m = /^(\d{4}-\d{2})(?:\.(\d+))?\.jsonl$/.exec(f); return `${m[1]}.${String(m[2] || 1).padStart(4, "0")}`; };
   for (const f of fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}(?:\.\d+)?\.jsonl$/.test(x)).sort((a, b) => key(a).localeCompare(key(b))))
     for (const l of fs.readFileSync(path.join(dir, f), "utf8").split("\n").filter(Boolean)) {
       let j; try { j = JSON.parse(l); } catch { continue; }
-      if (j?.scope?.chapter) out.set(j.scope.chapter, j);
+      if (j?.scope?.chapter && (j.level ?? "light") === level) out.set(j.scope.chapter, j);
     }
   return out;
 }
@@ -208,3 +225,4 @@ export function coursePlan(root) {
     return { chapter: ch, title: chapterTitle(reader, ch), hash, current: recordCurrent(last, hash), last: last ? { at: last.at, publishable: last.publishable, copyright: last.copyright?.count ?? 0, quality: last.quality?.count ?? 0 } : null };
   });
 }
+export const packageFiles = (root) => walk(root);

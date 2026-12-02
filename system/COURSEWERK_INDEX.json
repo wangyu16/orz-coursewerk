@@ -41,7 +41,7 @@
       "id": "repo:alembic-job/CLAUDE.md",
       "path": "alembic-job/CLAUDE.md",
       "type": "repository-support",
-      "hash": "9056a9de7c17f0609ca8497b7794b15732156fff2b673bb94982d626fc17f7da"
+      "hash": "524934b8f28d5c719c83fd3152f02335919aa0a2e35b2ff7ea6f8734e9053be1"
     },
     {
       "id": "repo:bootstrap/init.sh",
@@ -53,7 +53,7 @@
       "id": "repo:CHANGELOG.md",
       "path": "CHANGELOG.md",
       "type": "release-metadata",
-      "hash": "9b316e4fa6100570d71c1f322a3098b766900a68bd4ac5b20f74ad35f17cebb3"
+      "hash": "83037545285243ef52f10f34b4414729d914c03886a63eaa3d77e9242045faba"
     },
     {
       "id": "repo:CLAUDE.md",
@@ -65,7 +65,7 @@
       "id": "repo:COMPATIBILITY.md",
       "path": "COMPATIBILITY.md",
       "type": "agent-constitution",
-      "hash": "d70ac922da8a5ca22371e809a798e6c8d91eb62eb953ee8f77d18f10271b5284"
+      "hash": "999fa368ee425ebb7c5016eca273909083253b511987b0ddb9cde78db3e7de57"
     },
     {
       "id": "repo:design/2026-11-29-light-check-slides-plotly.md",
@@ -209,7 +209,7 @@
       "id": "repo:PROCEDURE.md",
       "path": "PROCEDURE.md",
       "type": "agent-constitution",
-      "hash": "99561d795df81895b9daba3f3f367d943363425a4df74efa20465069d5bed526"
+      "hash": "f9ecc605d1342bb2ecf5d02a01c004e7e5284e43b9be90b0e405e3c9d81f901c"
     },
     {
       "id": "repo:README.md",
@@ -449,7 +449,7 @@
       "id": "repo:scripts/lib/core/alembic_needs.mjs",
       "path": "scripts/lib/core/alembic_needs.mjs",
       "type": "kernel",
-      "hash": "7e182eef35753f8a29fb2edfe39ad75489de2090e16a362ad04cb7c9d56deeb8"
+      "hash": "5df6b77eb86d74bb00677e7882fc893829de317a524a8d62d937dd3010fc5159"
     },
     {
       "id": "repo:scripts/lib/core/alembic_transfer.mjs",
@@ -497,7 +497,13 @@
       "id": "repo:scripts/lib/core/chapter_check.mjs",
       "path": "scripts/lib/core/chapter_check.mjs",
       "type": "kernel",
-      "hash": "663e4c797733110317590e317c5921a0a038c137bfa7f7ccf308d1dcf5e8c4f3"
+      "hash": "e4f806e8d89657df074acea00ff2c4a2524a4c390d35ca2926e31c6baab9b761"
+    },
+    {
+      "id": "repo:scripts/lib/core/check_job.mjs",
+      "path": "scripts/lib/core/check_job.mjs",
+      "type": "kernel",
+      "hash": "5ebe0bd33aece7abd0c0a4a4f67429b0323770d8973edcb3e4d9f54f311d84c8"
     },
     {
       "id": "repo:scripts/lib/core/check_level.mjs",
@@ -533,7 +539,7 @@
       "id": "repo:scripts/lib/core/digest.mjs",
       "path": "scripts/lib/core/digest.mjs",
       "type": "kernel",
-      "hash": "16138ce75447142e405584d19997e2a2bd23f903de44e677fdeb9732fd5c4d82"
+      "hash": "327c38c3020b6131179170ab676313fcf78180ff9344c3e58b6ae43470ad80ba"
     },
     {
       "id": "repo:scripts/lib/core/fidelity.mjs",
@@ -563,7 +569,13 @@
       "id": "repo:scripts/lib/core/job_release.mjs",
       "path": "scripts/lib/core/job_release.mjs",
       "type": "kernel",
-      "hash": "229c6c6113ee13c2a889e101fbc077e19fa15f799dfbb18b1139d7cd5ba91664"
+      "hash": "bd393cf433f7eb3887d50dba895601a1dd0892ba23e33dec5ec5dd1ba16f3c97"
+    },
+    {
+      "id": "repo:scripts/lib/core/job_steps.mjs",
+      "path": "scripts/lib/core/job_steps.mjs",
+      "type": "kernel",
+      "hash": "d6c79f1c12fc2c3b367087c245967cd29861fe8e2dbb51e33ed3c80cf0c657fc"
     },
     {
       "id": "repo:scripts/lib/core/light_checks.mjs",
@@ -635,7 +647,13 @@
       "id": "repo:scripts/lib/core/progress.mjs",
       "path": "scripts/lib/core/progress.mjs",
       "type": "kernel",
-      "hash": "194432258b25779c707ab70dc865ee24934373de3e20fed1705cda2cc0f10b1b"
+      "hash": "c89b0be0022311bc64305367a2ca45023a3f177394299846799f9b4d79521574"
+    },
+    {
+      "id": "repo:scripts/lib/core/quick_run.mjs",
+      "path": "scripts/lib/core/quick_run.mjs",
+      "type": "kernel",
+      "hash": "e1e91e55f8c87ac0edbec3cb25daeffda0735c83ca864a065805e4d930b3ed33"
     },
     {
       "id": "repo:scripts/lib/core/reconcile.mjs",
@@ -726,6 +744,12 @@
       "path": "scripts/lib/core/steering_intake.mjs",
       "type": "kernel",
       "hash": "6c9495179743b1a5a4b58ccbbcd7e77d46c868ef9a684c6c2f34e3efba0185d1"
+    },
+    {
+      "id": "repo:scripts/lib/core/thorough_check.mjs",
+      "path": "scripts/lib/core/thorough_check.mjs",
+      "type": "kernel",
+      "hash": "c5c9589f001c7b4ef28228ab7a0d7c0ac7960124a590c9b9cb5d8e2379238af1"
     },
     {
       "id": "repo:scripts/lib/core/unit_records.mjs",
@@ -1037,7 +1061,7 @@
       "id": "repo:scripts/lib/verify/alignment.mjs",
       "path": "scripts/lib/verify/alignment.mjs",
       "type": "kernel",
-      "hash": "ef7d1636fccb11c64804f45131449457e72429589c2e2e734edfb3d4879031d4"
+      "hash": "780b4c3279e69198d0fbb4b51fa375d7fda7562820d659e8539729df7a2bc650"
     },
     {
       "id": "repo:scripts/lib/verify/claims.mjs",
@@ -1091,7 +1115,7 @@
       "id": "repo:scripts/lib/verify/verdicts.mjs",
       "path": "scripts/lib/verify/verdicts.mjs",
       "type": "kernel",
-      "hash": "4cc87d7b3d1b9e07221469551dbdbc4db42699573f026fc5252a72d15b7c6141"
+      "hash": "a10c9dcdd994339947f2b74c914a703baf3ae21b877431713dedf6baa95a5005"
     },
     {
       "id": "repo:scripts/lib/visual_review.mjs",
@@ -1238,10 +1262,16 @@
       "hash": "7a231ccdf9fd07df0630c91848871769e8c015c83dc33f17ef2051f26401f2a4"
     },
     {
+      "id": "repo:scripts/quick_check_job.mjs",
+      "path": "scripts/quick_check_job.mjs",
+      "type": "executable",
+      "hash": "0939081c2167d538da1525f50062142b953e1b2bd471a10be3709d9f58c3769c"
+    },
+    {
       "id": "repo:scripts/quick_check.mjs",
       "path": "scripts/quick_check.mjs",
       "type": "executable",
-      "hash": "2c2b7a35dabf3656f074044d9715b955184d2a2919a2060d275b5f6b4f67c440"
+      "hash": "f03e0caab748e3e995a9a23928c92d926d1e828ace8799df505291d9acfd77f1"
     },
     {
       "id": "repo:scripts/record_override.mjs",
@@ -1310,6 +1340,18 @@
       "hash": "5c4e17255b78d026eead4878185bf3385a2f5c3deb6987db397b84495fb3963f"
     },
     {
+      "id": "repo:scripts/thorough_check_job.mjs",
+      "path": "scripts/thorough_check_job.mjs",
+      "type": "executable",
+      "hash": "519c7371034357c762f531cacaa998b32c14dccbeca77bdc3836b12bd8cfbe19"
+    },
+    {
+      "id": "repo:scripts/thorough_check.mjs",
+      "path": "scripts/thorough_check.mjs",
+      "type": "executable",
+      "hash": "dae3ba90824f8248ed6751c30c24eacac9edb8d5c675ac09d432387cac88aead"
+    },
+    {
       "id": "repo:scripts/units.mjs",
       "path": "scripts/units.mjs",
       "type": "executable",
@@ -1367,7 +1409,7 @@
       "id": "repo:site-type/site-type.json",
       "path": "site-type/site-type.json",
       "type": "repository-support",
-      "hash": "4982d6d686a236284e8151f2266860afd993f2173b2e49eebb7d1ba8a9e66c14"
+      "hash": "91782a5fa2056e9b7f961f26632dcd6c3d27ca2f7bd8c4c53741d86b0ff29262"
     },
     {
       "id": "repo:site-type/starters/assessment-guide.md",
@@ -1541,7 +1583,7 @@
       "id": "repo:system/REQUIREMENTS.json",
       "path": "system/REQUIREMENTS.json",
       "type": "system-governance",
-      "hash": "7c2e9412620c169760d7e371ce9250e9a683301602087ef1cb6a0f55739e89d1"
+      "hash": "c3ae34caee385a301135eb3a15a4b47353a05b5571bbd5aa2c30ee9b4040523c"
     },
     {
       "id": "repo:system/rounds/P1-records.md",
@@ -2198,6 +2240,12 @@
       "hash": "a8ad97d1c64ad506ea93eb0bf87fc26f6bed1114c55b9da33e470429fd5a4104"
     },
     {
+      "id": "repo:tests/helpers/job_stubs.mjs",
+      "path": "tests/helpers/job_stubs.mjs",
+      "type": "test",
+      "hash": "545a5cbfd0890bf6b91b24f9dba95b9ba955f17a90754297691cdf572c4b8219"
+    },
+    {
       "id": "repo:tests/house-notation.test.mjs",
       "path": "tests/house-notation.test.mjs",
       "type": "test",
@@ -2237,13 +2285,13 @@
       "id": "repo:tests/light-chapter.test.mjs",
       "path": "tests/light-chapter.test.mjs",
       "type": "test",
-      "hash": "6804ab328b1a9df446f0d1ab991aa9f3740b878d5de59e9e9723dac5479b8baa"
+      "hash": "8380097b91805388513bb8256276320352748e2084095ff4619d5a85cfd54fc4"
     },
     {
       "id": "repo:tests/light-check.test.mjs",
       "path": "tests/light-check.test.mjs",
       "type": "test",
-      "hash": "d477ed9f16fb20535d74e0496f2c5a73d7c2fab240dff418bb9e9051588936a7"
+      "hash": "5245f7ff5404da6d8c098e791d83b3c04feadc7b67ab2d83e87fa3f34d40667e"
     },
     {
       "id": "repo:tests/manifest-units.test.mjs",
@@ -2310,6 +2358,12 @@
       "path": "tests/needs-wording.audit9.test.mjs",
       "type": "test",
       "hash": "c43908ef8619b231a4186ba390630e398b2d9885aae6bc42901d7a8c1305b0ad"
+    },
+    {
+      "id": "repo:tests/one-command-check.test.mjs",
+      "path": "tests/one-command-check.test.mjs",
+      "type": "test",
+      "hash": "bb940c3236cf1577090e0fe69fd86788a8be8f5f252cb6c7d0f771dd9fd8422f"
     },
     {
       "id": "repo:tests/overrides.test.mjs",
@@ -2609,7 +2663,7 @@
       "id": "repo:tests/site-type-assets.test.mjs",
       "path": "tests/site-type-assets.test.mjs",
       "type": "test",
-      "hash": "950d3e76b1164da2638e715087f0e7c5251d88caf15b8100c725eb8998d1eff6"
+      "hash": "e656e2582e87a94252c5f1bd36c0dd9167e2402caed644f8f00a91ea06b06e2b"
     },
     {
       "id": "repo:tests/site.test.mjs",
@@ -2741,7 +2795,7 @@
       "id": "repo:VERSION",
       "path": "VERSION",
       "type": "release-metadata",
-      "hash": "76d01424beffc6fd5f69a6176dba1718af62c629485922d8eee75a3a8087e5d5"
+      "hash": "1c6e945d74b4dc17923055e616b0f50f46d05ba0c4d9d080a481370905d3e614"
     }
   ],
   "relationships": [
@@ -5107,6 +5161,22 @@
         "status": "closed"
       },
       {
+        "id": "req.job.one-command",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.job.progress",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
         "id": "req.knowledge.clarify",
         "phase": "P11",
         "tiers": [
@@ -6157,6 +6227,14 @@
       },
       {
         "id": "req.support.predicate",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.thorough.reuse",
         "phase": "P11",
         "tiers": [
           "T1"

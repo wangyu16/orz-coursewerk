@@ -23,7 +23,7 @@ import { readLogText } from "../records/log.mjs";
 import { checkableClaims, claimsHash, claimOf, quantitiesIn, withLead } from "./claims.mjs";
 import { admit, sameAtPrecision, supports } from "./admission.mjs";
 import { admissiblePin, pinLedger } from "./references.mjs";
-import { boundRecord, dispatchLogEntry, knowledgeBundle, readDispatches, readKnowledgeReview, recordDispatch, recordHashOf, selectPassages, semiBundle } from "./dispatch.mjs";
+import { boundRecord, dispatchLogEntry, knowledgeBundle, mapLimit, readDispatches, readKnowledgeReview, recordDispatch, recordHashOf, selectPassages, semiBundle } from "./dispatch.mjs";
 
 export const CORRECTIONS_DIR = "private/coursewerk/corrections";
 
@@ -90,26 +90,31 @@ function evidenceFrom(record, admission, texts, unitText) {
 /** The pinned texts that may be evidence (round 7, I16): declared sources, and retrieved references inside a destination
  *  the instructor declares — by the declared list, never by the pin's own claim. */
 export const admissibleTexts = (root, texts) => { const ledger = pinLedger(readLogText(root)); return new Map([...(texts || new Map())].filter(([k, v]) => admissiblePin(k, v, ledger))); };
-export async function verifySemi(root, reader, { texts: given, verifier, only = null, onProgress = () => {} }) {
+// `concurrency` and `stopAt` (v1.3.0, the thorough check one chapter at a time; req.thorough.reuse): the review tools below
+// can send a few calls at a time (default one, as before) and start no call after `stopAt` (a unit not started is simply
+// not reviewed: nothing is recorded for it). Each call is its own process and every record is written synchronously when
+// its answer arrives, so the records and the log are the same as one at a time, only in arrival order (mapLimit, as the
+// quick read and the condensation review since v1.2.0). The results keep the units' order.
+const eachUnit = async (units, { concurrency = 1, stopAt = Infinity }, fn) => (await mapLimit(units, concurrency, async (u) => (Date.now() > stopAt ? undefined : fn(u)))).filter(Boolean);
+export async function verifySemi(root, reader, { texts: given, verifier, only = null, onProgress = () => {}, concurrency = 1, stopAt = Infinity }) {
   const texts = admissibleTexts(root, given);
   const all = loadUnits(root, reader), deps = unitDepsHashes(root, reader);
   const units = all.filter((u) => needsEvidence(u) && !hasAdmitted(root, u, all) && (!only || only.includes(u.id)));
   const plain = new Map([...texts].map(([k, v]) => [k, v.text]));
-  const results = [];
-  for (const u of units) {
+  return eachUnit(units, { concurrency, stopAt }, async (u) => {
     const lead = leadOf(u, all);
     const claims = checkableClaims(u.text).map((c) => withLead(c, lead));
     const passages = selectPassages(claims, texts);
-    if (!passages.length) { results.push({ unit: u.id, status: "no-candidates" }); onProgress(results.at(-1)); continue; }
+    if (!passages.length) { const r = { unit: u.id, status: "no-candidates" }; onProgress(r); return r; }
     const bundle = semiBundle(claims, passages);
     const answer = await verifier(bundle.prompt);
     const admission = settleKept(admit({ claims, passages, texts: plain, raw: answer.raw, nonce: bundle.nonce }), textIds(u), claims, keptClaims(logRecordsOf(readLogText(root))));
     const record = recordDispatch(root, { kind: "semi", unit: u.id, factHash: factHash(u.text), contentHash: u.locator.contentHash, bundle, passages, texts, answer, admission, claims, deps: deps.get(u.id) });
     if (admission.status === "admitted") admitEvidence(root, reader, u.id, evidenceFrom(record, admission, texts, u.text));
-    results.push({ unit: u.id, dispatch: record.dispatch, status: admission.status, costUsd: answer.costUsd ?? null, perClaim: admission.perClaim.map((c) => ({ claim: c.claim, status: c.status, reason: c.reason })) });
-    onProgress(results.at(-1));
-  }
-  return results;
+    const r = { unit: u.id, dispatch: record.dispatch, status: admission.status, costUsd: answer.costUsd ?? null, perClaim: admission.perClaim.map((c) => ({ claim: c.claim, status: c.status, reason: c.reason })) };
+    onProgress(r);
+    return r;
+  });
 }
 
 /** Re-admit recorded answers under the current admission rules (admission is deterministic: no new dispatch). */
@@ -136,23 +141,22 @@ export function sectionContext(units, unit) {
 }
 
 /** Context review of absolute statements (D30): one dispatch per unit, recorded and logged; nothing is edited. */
-export async function reviewAbsolutes(root, reader, { verifier, only = null, onProgress = () => {} }) {
+export async function reviewAbsolutes(root, reader, { verifier, only = null, onProgress = () => {}, concurrency = 1, stopAt = Infinity }) {
   const all = loadUnits(root, reader);
   const done = reviewedAbsolutes(root);
-  const results = [];
-  for (const u of all.filter((x) => absoluteSentences(x.text).length && !done.has(`${x.id}|${absolutesHash(x.text)}`) && (!only || only.includes(x.id)))) {
+  return eachUnit(all.filter((x) => absoluteSentences(x.text).length && !done.has(`${x.id}|${absolutesHash(x.text)}`) && (!only || only.includes(x.id))), { concurrency, stopAt }, async (u) => {
     const sentences = absoluteSentences(u.text), context = sectionContext(all, u);
     const bundle = absoluteBundle(sentences, context, randomBytes(8).toString("hex"));
     const answer = await verifier(bundle.prompt);
     const review = readAbsoluteReview(answer.raw, bundle.nonce, sentences, context);
     const record = recordDispatch(root, { kind: "absolute", unit: u.id, factHash: factHash(u.text), contentHash: u.locator.contentHash, bundle, answer, admission: { status: review.ok ? "reviewed" : "unscorable", ...(review.ok ? {} : { reason: review.reason }) }, extra: { sentences, context, absolutesHash: absolutesHash(u.text) } });
-    results.push({ unit: u.id, dispatch: record.dispatch, status: review.ok ? "reviewed" : "unscorable", classes: review.ok ? review.results.map((r) => r.class) : [], costUsd: answer.costUsd ?? null });
-    onProgress(results.at(-1));
-  }
-  return results;
+    const r = { unit: u.id, dispatch: record.dispatch, status: review.ok ? "reviewed" : "unscorable", classes: review.ok ? review.results.map((x) => x.class) : [], costUsd: answer.costUsd ?? null };
+    onProgress(r);
+    return r;
+  });
 }
 
-export async function verifyKnowledge(root, reader, { verifier, only = null, onProgress = () => {} }) {
+export async function verifyKnowledge(root, reader, { verifier, only = null, onProgress = () => {}, concurrency = 1, stopAt = Infinity }) {
   const all = loadUnits(root, reader), deps = unitDepsHashes(root, reader), movedOf = recheckShown(root, reader);
   // by default the knowledge-based units, teaching and framing alike (audit F4: framing — a chapter logic, a heading —
   // owes no link, but a conceptual claim in it is still read for correctness); a unit NAMED (--units) is reviewed
@@ -164,8 +168,7 @@ export async function verifyKnowledge(root, reader, { verifier, only = null, onP
   const sections = new Map();
   for (const u of all) { if (!sections.has(place(u))) sections.set(place(u), []); sections.get(place(u)).push(u); }
   for (const list of sections.values()) list.sort((a, b) => a.locator.ordinal - b.locator.ordinal);
-  const results = [];
-  for (const u of units) {
+  return eachUnit(units, { concurrency, stopAt }, async (u) => {
     const list = sections.get(place(u)), i = list.indexOf(u);
     const shown = (x) => (x.label ? `${x.label}: ${x.text}` : x.text);
     const near = [...list.slice(Math.max(0, i - 2), i), list[i + 1]].filter(Boolean);
@@ -182,10 +185,10 @@ export async function verifyKnowledge(root, reader, { verifier, only = null, onP
     const bundle = knowledgeBundle(u.text, undefined, { before: list.slice(Math.max(0, i - 2), i).map(shown).join("\n\n"), after: list[i + 1] ? shown(list[i + 1]) : "", referenced: referenced.map(shown).join("\n\n"), label: u.label || null, moved, headings: [...(u.headings || []), ...(u.credit ? [`credit line: ${u.credit}`] : [])] });
     const answer = await verifier(bundle.prompt);
     const record = recordDispatch(root, { kind: "knowledge", unit: u.id, factHash: factHash(u.text), contentHash: u.locator.contentHash, bundle, answer, deps: deps.get(u.id) });
-    results.push({ unit: u.id, dispatch: record.dispatch, concerns: knowledgeConcerns(record, u.text).length, costUsd: answer.costUsd ?? null });
-    onProgress(results.at(-1));
-  }
-  return results;
+    const r = { unit: u.id, dispatch: record.dispatch, concerns: knowledgeConcerns(record, u.text).length, costUsd: answer.costUsd ?? null };
+    onProgress(r);
+    return r;
+  });
 }
 
 /** The concerns of a knowledge dispatch that point at words the unit actually contains — as written, or as a reader

@@ -355,10 +355,11 @@ test("[req.sitetype.check-tasks] the site type offers two ready-made tasks, Quic
   const def = JSON.parse(fs.readFileSync(path.join(REPO, "site-type", "site-type.json"), "utf8"));
   const quick = def.tasks.find((x) => x.id === "quick-check"), full = def.tasks.find((x) => x.id === "thorough-check");
   assert.equal(quick.title, "Quick check (publishable now)"); assert.equal(full.title, "Thorough check");
-  // the quick check runs per chapter or for the course (v1.2.0, req.light.chapter): quick_check.mjs writes the light report
-  assert.match(quick.instruction, /quick_check\.mjs --root work --chapter <slug>/); assert.match(quick.instruction, /quick_check\.mjs --root work --course/);
-  assert.match(full.instruction, /gate\.mjs --root work --level thorough --report/);
-  assert.match(quick.instruction, /changes no course setting and approves nothing/);
+  // each is one command for the whole job (v1.3.0, req.job.one-command), per chapter or for the course; each names its level
+  assert.match(quick.instruction, /quick_check_job\.mjs --scope chapter <slug>/); assert.match(quick.instruction, /quick_check_job\.mjs --scope course/);
+  assert.match(full.instruction, /thorough_check_job\.mjs --scope chapter <slug>/); assert.match(full.instruction, /thorough_check_job\.mjs --scope course/);
+  assert.match(quick.instruction, /light check level/); assert.match(full.instruction, /thorough check level/);
+  for (const x of [quick, full]) assert.match(x.instruction, /changes no course setting and approves nothing/);
   assert.equal(def.tasks.filter((x) => x.offer).length, 1, "at most one task offers itself: the update");
   for (const x of def.tasks) { assert.ok(x.title.length <= 80 && x.summary.length <= 200 && x.instruction.length <= 4000, x.id); }
 });

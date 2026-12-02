@@ -53,6 +53,22 @@ need that version:
   reads its own last report from that file and would take a chapter line for the course's last report (only the quick
   read's tally since the last report is affected: nothing is cleared or held by it); v1.2.0 skips chapter lines there.
 
+- **Thorough chapter records** (v1.3.0, `req.thorough.reuse`): a package checked by v1.3.0's thorough check may hold lines
+  with `level: "thorough"` and `scope: { chapter }` in `private/coursewerk/checks/<yyyy-mm>.jsonl`, and
+  `checks/chapters/<slug>.thorough.md`. v1.3.0 reads the quick check's and the thorough check's chapter records apart.
+  v1.2.x takes the last chapter line of either level as the chapter's last quick record; a thorough line is never current
+  for it (no quick read), so v1.2.x checks that chapter again in a whole-course quick check: slower, never a wrong skip, and
+  nothing is cleared or held by it.
+
+- **One-command checks in an Alembic job** (v1.3.0, `req.job.one-command`): the site type definition 1.0.0-dev.7 runs
+  `quick_check_job.mjs` and `thorough_check_job.mjs`, which exist from v1.3.0 on: Alembic must vendor the definition together
+  with a v1.3.0 (or later) job release, never with an earlier one. The commands use what Alembic's job already has (the
+  `alembic` helper's `pull`, `push`, `changes`, `handin` and `progress`, the `Scope:` line, `ANTHROPIC_MODEL`); nothing new is
+  asked of Alembic. Alembic gives no job end to the job's commands (`ALEMBIC_JOB_DEADLINE`), so a whole-course check that a
+  command's 20 minutes cannot finish hands in what it checked and the next job goes on from there (it never says
+  `"again": true` without that end). The Thorough check now declares `scopes: ["chapter", "course"]`, as the Quick check
+  does since 1.0.0-dev.6.
+
 ## The contract with Alembic (FC-16 v1)
 Coursewerk is hosted by Alembic under the orz family's contract **FC-16 v1, the Coursewerk ↔ Alembic hosting
 contract**: [`docs/FC-16-v1.md`](https://github.com/wangyu16/orz-family/blob/main/docs/FC-16-v1.md) in the orz-family
@@ -71,13 +87,16 @@ FC-16 wins.
 - **Release pin:** Alembic pins a Coursewerk job release by checksum per site type (`oer-course@1`), at
   v1.0.5 or later (compact review records, above).
 - **Site type definition:** `site-type/site-type.json`, under the family's SITE-TYPE-CONTRACT (draft 15); Alembic
-  vendors it by checksum. Its version is `1.0.0-dev.6` (its tasks carry no `size`: Coursewerk names no credit or
-  cost; Alembic ignores the field) until the cut-over tags `1.0.0`. Since `1.0.0-dev.6` the Quick check declares
+  vendors it by checksum. Its version is `1.0.0-dev.7` (its tasks carry no `size`: Coursewerk names no credit or
+  cost; Alembic ignores the field) until the cut-over tags `1.0.0`. Since `1.0.0-dev.7` the Thorough check declares
+  `scopes` too, and both checks are one command (`quick_check_job.mjs`, `thorough_check_job.mjs`, which only a v1.3.0 or
+  later job release holds: vendor `1.0.0-dev.7` together with that release). Since `1.0.0-dev.6` the Quick check declares
   `scopes: ["chapter", "course"]`: an Alembic whose schema does not know `scopes` (its task schema is strict) refuses
   the definition, so Alembic must accept `scopes` before it vendors `1.0.0-dev.6`. The job's request then carries the
   scope line `Scope: chapter <slug> (<title>)` or `Scope: the whole course`; without one, the instruction checks the
   whole course.
-- **Progress lines** (v1.2.0): the quick check sends one plain line per chapter through the job's helper,
+- **Progress lines** (v1.2.0; v1.3.0: each step of a one-command check, at most one every 5.5 s, lines that come
+  together sent as one, at most 400 a run, within Alembic's 12 a minute and 500 a job): the quick check sends one plain line per chapter through the job's helper,
   `alembic progress "<text>"`, falling back to `alembic event progress "<text>"` on an Alembic without that command,
   and to nothing outside a job. `ALEMBIC_JOB_DEADLINE` (an ISO time or epoch seconds), when Alembic sets it in the
   job, is the job's end: no chapter is started that could not finish six minutes before it. Both are optional.

@@ -33,6 +33,8 @@ export function rootCause(f) {
   return `${f.module}|${f.kind}|${what}`;
 }
 
+/** The digest clusters left for next time (they go first): [key]. */
+export const deferredKeys = (root) => [...(readState(root).deferred || [])];
 function readState(root) { try { return JSON.parse(fs.readFileSync(recordFile(root, STATE), "utf8")); } catch { return { deferred: [], deliveries: 0 }; } }
 
 export function answeredBases(root) {

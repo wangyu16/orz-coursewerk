@@ -225,6 +225,21 @@ one by one (each said as done, in a job as a progress line), then the course's w
 keeps every finished chapter; the next run goes on from there. `gate.mjs --level light --chapter <slug>` runs a chapter's
 fast parts alone.
 
+**The thorough check, one chapter at a time, on top of the quick check** (owner 2026-12-02). `thorough_check.mjs --chapter
+<slug>` (or `--course`, or `--plan`) does for a chapter only what the thorough level adds: it reuses every result still valid
+at the chapter's text (the slides' condensation reviews, the quick read's notes, every blind review logged at a unit's
+current text) and sends to the blind reviewer only what the chapter's units still owe — the slides' condensation reviews
+not yet done, the absolutes' context review, re-verification (a blind review of the current text, then `units.mjs reverify`),
+the blind review of passages no review has read, the link and framing reviews, and the facts' evidence when a source
+corpus is given (`--inputs`). Then the gate at the thorough level, once; each chapter's verdict is its findings and its
+plan's approval. A chapter checked thoroughly and unchanged since, owing nothing a run could do, is skipped. Its record
+(level thorough, in `checks/<yyyy-mm>.jsonl`, and `checks/chapters/<slug>.thorough.md`) names the quick record it built on, by
+hash.
+
+**In an Alembic job, a check is one command** (owner 2026-12-02): `quick_check_job.mjs` and `thorough_check_job.mjs` (`--scope
+chapter <slug>` or `--scope course`) run the job's steps themselves — pull, import, the instructor's answers, the index, the
+mechanical fixes, the check, the export, the hand-back, the push and the hand-in — and say each step as a progress line.
+
 **Slides that mirror the study guide.** Each content slide names its study-guide blocks (`<!-- from: blk-… -->` after its
 marker) and copies their graphic units verbatim (ms11-slide-fidelity: a differing formula is a defect, named with the
 nearest source formula; it holds the thorough check). `verify.mjs condense` reads each such slide's bullets against its
@@ -261,6 +276,8 @@ To read or present the materials locally, assemble the framework shells: `script
 | verification | `scripts/verify.mjs` — destinations, search, fetch, semi, readmit, absolutes, knowledge, alignment, glance (the light check's quick read), condense (slides against their blocks), correct, revert, corrections, links, status |
 | gate | `scripts/gate.mjs` — `--level light\|thorough` (default: the course's), `--report` (writes `private/coursewerk/checks/`) |
 | quick check | `scripts/quick_check.mjs` — `--chapter <slug>` (one chapter: its quick read, fast checks and report), `--course` (the chapters not checked at their text, then the wrap-up and the report), `--plan` |
+| thorough check | `scripts/thorough_check.mjs` — `--chapter <slug>`, `--course` (what each chapter still owes, on top of the quick check, then the gate at the thorough level), `--plan` |
+| a check as one job command | `scripts/quick_check_job.mjs`, `scripts/thorough_check_job.mjs` — `--scope chapter <slug>` \| `--scope course`: the whole Alembic job in one command |
 | check level, slide style | `coursewerk.mjs check-level` and `coursewerk.mjs slide-style` — the instructor's settings, in their words |
 | block ids | `scripts/block_ids.mjs --root <pkg> [--mint]` — an FC-02 id on every study-guide `##` section (nothing else changes) |
 | pack | `scripts/pack.mjs` (checks the newest Alembic contract first); `scripts/alembic_check.mjs` checks it on its own |

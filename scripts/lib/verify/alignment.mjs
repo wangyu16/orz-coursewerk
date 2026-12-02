@@ -21,7 +21,7 @@ import { questionsOf } from "../core/dependencies.mjs";
 import { creditBaseline, creditKey, headingsKey, labelBaseline } from "../core/segment.mjs";
 import { approvalStatus } from "../core/approvals.mjs";
 import { parseLog, verifyLog } from "../records/log.mjs";
-import { readDispatches, recordDispatch, reviewedPassage } from "./dispatch.mjs";
+import { mapLimit, readDispatches, recordDispatch, reviewedPassage } from "./dispatch.mjs";
 import { meaningKey } from "../core/rendered.mjs";
 import { unitHash } from "../core/segment.mjs";
 import { dispatchLogEntry } from "./verdicts.mjs";
@@ -372,12 +372,16 @@ export function reviewInputs(u, all, plan) {
   return { ch, chapterNodes, links, declared, guides, guide, before };
 }
 
-export async function reviewAlignment(root, reader, { verifier, only = null, onProgress = () => {} }) {
-  const all = loadUnits(root, reader), plan = planOf(reader), results = [], deps = unitDepsHashes(root, reader);
+// `concurrency` and `stopAt` (v1.3.0): a few calls at a time, none started after stopAt; the same records, in arrival order
+// (verdicts.mjs eachUnit). The results keep the units' order.
+export async function reviewAlignment(root, reader, { verifier, only = null, onProgress = () => {}, concurrency = 1, stopAt = Infinity }) {
+  const all = loadUnits(root, reader), plan = planOf(reader), deps = unitDepsHashes(root, reader);
   // D42: framing (introductions, summaries, closing slides) is read too — for off-plan content only, it needs no link
-  for (const u of all.filter((x) => (reviewable(x) || x.role === "framing") && (!only || only.includes(x.id)))) {
+  const todo = all.filter((x) => (reviewable(x) || x.role === "framing") && (!only || only.includes(x.id)));
+  return (await mapLimit(todo, concurrency, async (u) => {
+    if (Date.now() > stopAt) return undefined;
     const inp = reviewInputs(u, all, plan), framing = u.role === "framing";
-    if (!framing && !inp.declared.length && !inp.guides.length) continue; // links to nothing in the plan: unit-link-dangling says so
+    if (!framing && !inp.declared.length && !inp.guides.length) return undefined; // links to nothing in the plan: unit-link-dangling says so
     const bundle = alignmentBundle({ unit: u.text, label: u.label || null, before: inp.before, links: framing ? [] : inp.declared, plan: inp.chapterNodes, guides: framing ? [] : inp.guides, framing, headings: shownLabels(u) });
     const answer = await verifier(bundle.prompt);
     const read = readAlignment(answer.raw, bundle.nonce, inp.declared.map((n) => n.id), new Set(inp.chapterNodes.map((n) => n.id)), inp.guides.map((g) => g.id));
@@ -386,10 +390,10 @@ export async function reviewAlignment(root, reader, { verifier, only = null, onP
     // what it judged, item by item (red team R7, cause 2): each declared item's text as the reviewer was shown it
     const judged = Object.fromEntries(inp.declared.map((n) => [n.id, lineKey(nodeLine(inp, plan, n.id))]));
     const record = recordDispatch(root, { kind: "alignment", unit: u.id, factHash: basis, contentHash: u.locator.contentHash, bundle, answer, admission: { status }, deps: deps.get(u.id), extra: { alignmentBasis: basis, declared: inp.declared.map((n) => n.id), guides: inp.guides.map((g) => g.id), judged } });
-    results.push({ unit: u.id, dispatch: record.dispatch, status, doubtful: read ? read.links.filter((l) => l.verdict === "no").map((l) => l.id) : [], unanswered: read?.unanswered || [], offPlan: read?.offPlan ?? null, fidelity: read?.fidelity || [], costUsd: answer.costUsd ?? null });
-    onProgress(results.at(-1));
-  }
-  return results;
+    const r = { unit: u.id, dispatch: record.dispatch, status, doubtful: read ? read.links.filter((l) => l.verdict === "no").map((l) => l.id) : [], unanswered: read?.unanswered || [], offPlan: read?.offPlan ?? null, fidelity: read?.fidelity || [], costUsd: answer.costUsd ?? null };
+    onProgress(r);
+    return r;
+  })).filter(Boolean);
 }
 
 // ---- which answer stands (red team R6, R6-C1-01: re-running the reviewer until it agrees) ------------------------

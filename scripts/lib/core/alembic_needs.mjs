@@ -23,7 +23,7 @@ import { liveReader, manifestChapters, manifestUnits } from "./package_reader.mj
 import { approvalStatus, recordApproval } from "./approvals.mjs";
 import { approvalPrecondition } from "./spine_review.mjs";
 import { chapterOfFinding, chapterStates, unitInfoOf } from "./workflow.mjs";
-import { BINDING_KINDS, SAID, saidOwed, answerDigest, answeredBases, answerKeyOf, basisOf, buildDigest, deliverDigest, DEFAULT_CAP, isAnswered } from "./digest.mjs";
+import { BINDING_KINDS, SAID, saidOwed, answerDigest, answeredBases, answerKeyOf, basisOf, buildDigest, deferredKeys, deliverDigest, DEFAULT_CAP, isAnswered } from "./digest.mjs";
 import { currentVersion } from "./versions.mjs";
 import { COURSE_MAP, nodeIndex, parseSpine, spinePaths } from "./spine.mjs";
 import { loggedDigestCap } from "../records/config.mjs";
@@ -283,7 +283,10 @@ function readNeeds(root) { try { return JSON.parse(fs.readFileSync(recordFile(ro
  * until answered, since a newer hand-in replaces an unanswered one in Alembic.
  * Returns { handin, left, counts }.
  */
-export async function exportNeeds(root, { changesetId, model = null, gate = null, inputsDir = null, at = new Date().toISOString() } = {}) {
+// `scope` (v1.3.0; { chapters: [slug] }): the export of a chapter's check, from a gate result holding only what concerns
+// those chapters (the one-command check, lib/core/check_job.mjs). Every other cluster the last digest left for next time
+// keeps its place: it is not in this hand-in, so it stays deferred (it goes first next time), never forgotten.
+export async function exportNeeds(root, { changesetId, model = null, gate = null, inputsDir = null, scope = null, at = new Date().toISOString() } = {}) {
   if (!CHANGESET_ID.test(String(changesetId ?? ""))) throw new Error("the changeset id must be 8–64 of A-Za-z0-9_-");
   // Alembic keeps the FIRST hand-in under a changeset id: a second export under it would bind the answers to questions
   // the instructor never saw (round 8, MEDIUM-2)
@@ -408,7 +411,10 @@ export async function exportNeeds(root, { changesetId, model = null, gate = null
   fs.mkdirSync(recordFile(root, "private/coursewerk/digest"), { recursive: true });
   fs.writeFileSync(recordFile(root, NEEDS_FILE), JSON.stringify(needs) + "\n");
   fs.writeFileSync(recordFile(root, DIGEST_FILE), JSON.stringify({ at, ...d }, null, 2) + "\n");
-  if (model) deliverDigest(root, d, { role: "agent", name: "executor", model });
+  const priorDeferred = scope ? deferredKeys(root) : [];
+  const inThis = new Set(all.entries.map((e) => e.key));
+  const delivered = scope ? { ...d, deferred: { ...d.deferred, keys: [...d.deferred.keys, ...priorDeferred.filter((k) => !inThis.has(k) && !d.deferred.keys.includes(k))] } } : d;
+  if (model) deliverDigest(root, delivered, { role: "agent", name: "executor", model });
   const by = (k) => shown.filter((x) => x.ref.kind === k).length;
   return { handin, left, delivered: !!model, owed: owedWords(root), counts: { interrupts: by("interrupt"), approvals: by("approval"), corrections: by("correction"), digest: by("digest") + by("digest-group"), grouped: by("digest-group") } };
 }

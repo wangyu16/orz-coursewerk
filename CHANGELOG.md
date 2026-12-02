@@ -1,5 +1,67 @@
 # Coursewerk changelog
 
+## v1.3.0 (2026-12-02)
+
+Owner 2026-12-02: **a check is one command.** Measured on testing (a one-chapter Quick check of General Chemistry chapter 1,
+v1.2.0): 20 s to start the assistant, **3 min 18 s and about 30 AI calls for the assistant's own preparation** (pull,
+import, index: one command per AI round trip), 67 s for the chapter check, 1.5 min and more to finish (export, hand-in).
+Target: 2–3 minutes a chapter, 5 at most; a whole course in about an hour. Minor version: new commands and new records
+(the thorough check's chapter records), and a new capability (the thorough check one chapter at a time, built on the quick
+check); all additive, and every check finds what it found before.
+
+- **The Quick check as ONE command** (`req.job.one-command`). `scripts/quick_check_job.mjs --scope chapter <slug> | --scope
+  course` (or `--scope-line "<the request's Scope line>"`) runs the whole job in process, in the job's own order
+  (`lib/core/check_job.mjs`, `lib/core/job_steps.mjs`): `alembic pull work`, the import, `alembic changes` and the answers
+  recorded, the index of everyone's edits, the agent's mechanical fixes (block ids on every study-guide section inside one
+  units session, only when some are missing; ATTRIBUTION.md when stale), the quick check (the same chapter check, records
+  and reports as `quick_check.mjs`, whose runs moved to `lib/core/quick_run.mjs`), the export, the hand-back, `alembic push
+  work --dry-run`, `alembic push work`, and the hand-in only after the push and only with questions. It prints one short
+  JSON summary (headline, what it found and fixed, chapters, what waits in Needs you, saved, again, each step's seconds);
+  a step that fails stops with a plain message, and finished work is still handed back and pushed (no questions handed
+  in). It runs at most 20 minutes (a job's command limit); the model is `ANTHROPIC_MODEL` (or `--model`).
+- **A chapter's check hands in what concerns that chapter** (with the course-wide interrupts, plans to approve and
+  corrections), so finishing no longer runs the whole course's gate (about 2.5 minutes on General Chemistry); every other
+  cluster the last digest left for next time keeps its place (`exportNeeds` `scope`). A whole-course check hands in from its
+  wrap-up's gate, as before.
+- **Progress lines within Alembic's limits** (`req.job.progress`): each step and each chapter (and, in the thorough check,
+  each review phase) is a line; at most one every 5.5 s (12 a minute), lines that come together sent as one, at most 400 a
+  run; a line before a long step without pauses is sent first (`progressLines`, `sayNow`).
+- **The Thorough check, one chapter at a time, built on the quick check** (`req.thorough.reuse`;
+  `lib/core/thorough_check.mjs`, `scripts/thorough_check.mjs --chapter <slug> | --course | --plan`,
+  `scripts/thorough_check_job.mjs`). Per chapter it reuses every result still valid at the chapter's text (the slides'
+  condensation reviews the quick check ran, the quick read's notes, every blind review logged at a unit's current text) and
+  runs no quick read; it sends to the blind reviewer only what the chapter's units still owe: the condensation reviews not
+  yet done, the absolutes' context review, re-verification (a counted blind review, then `reverifyUnits`; one already
+  reviewed since is recorded without a call), the blind review of passages no review has read, the link and framing
+  reviews, and the facts' evidence when a source corpus is given (none in a job: the facts stay owed, and the summary says
+  so). The deterministic checks are the same at both levels and run once, in the gate at the thorough level that gives each
+  chapter's verdict and the hand-in. A chapter checked thoroughly and unchanged since, owing nothing a run could do, is
+  skipped. Its record (a `level: "thorough"` chapter line in `checks/<yyyy-mm>.jsonl`, and `checks/chapters/<slug>.thorough.md`)
+  names the quick record it built on (`builtOn.light`: the sha256 of its canonical JSON, its time and content hash, current
+  or not), what was reused (slides and their review dispatches, quick-read notes) and each phase's counts. Built on a quick
+  check or from scratch, the findings are the same (tested).
+- **The review tools a few calls at a time** (`verify.mjs` knowledge, absolutes, alignment, semi in process: `concurrency`,
+  `stopAt`): the same records, in arrival order; on General Chemistry each tool reads the course for about 30 s before its
+  first call, so the thorough check calls each tool once per phase.
+- **Site type definition 1.0.0-dev.7** (`req.sitetype.check-tasks`): the Thorough check declares `scopes: ["chapter",
+  "course"]` too; both instructions are one command for the scope line, run once (again only when it says `"again": true`),
+  nothing else, and the instructor's message written from its output. The job's instructions (`alembic-job/CLAUDE.md`) say
+  so first; `PROCEDURE.md` describes the thorough check per chapter.
+- **Measured** with stub verifiers (no AI) on the public copy of General Chemistry (19 chapters), the job's helper stubbed:
+  - *Quick check, one chapter*: 1.5 min for the command (get 2 s, index 36 s, the check 42 s with its quick read at 15 s a
+    call, three at a time, finish 11 s), and 0 blind calls when the quick read has no new section to read; 2.4 min the first
+    time on a course whose study guides lack block ids (the index and the minting session: 92 s). The agent makes about
+    three AI calls (start the command, read its summary, write the message): with the assistant's 20 s start, about 2.5
+    minutes in all, against about 6 before.
+  - *Quick check, whole course*: about 45 s a chapter; 16 of 17 unchecked chapters in one command of 12.9 min (it starts no
+    chapter that would leave less than 5 minutes for the wrap-up and the hand-in), the last chapter and the wrap-up (the
+    whole light gate, about 2.5 min) in the next job: a fresh 19-chapter course in two jobs, about 20 minutes.
+  - *Thorough check, one chapter* (after its quick check): 338 blind calls for a chapter no review had read (80 absolute
+    statements, 254 passages, 4 link reviews; the slides' reviews reused): 12.3 min at 3 s a call; at 15 s a call, three at
+    a time, it takes two or three commands (each stops in time, keeps what it reviewed, and the next goes on). The same
+    chapter unchanged: 0 calls, 4.4 min (the index 36 s, what each chapter owes 40 s, the gate at the thorough level 165 s,
+    the hand-in 14 s). A chapter with a few edited passages: those passages only.
+
 ## v1.2.0 (2026-12-02)
 
 Owner 2026-12-01: **the Quick check, one chapter at a time.** A whole-course Quick check of General Chemistry (19
