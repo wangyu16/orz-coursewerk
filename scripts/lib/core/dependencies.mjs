@@ -138,6 +138,40 @@ export const questionStampCurrent = (stamped, text) => r4QuestionCurrent(stamped
 
 /** Math spellings folded to plain words: "$Q_r$", "Q_{r}", "\\mathrm{Q_r}" → "Qr" (as bindings() reads symbols). */
 export const foldMath = (text) => plainForQuantities(text).replace(/\\[A-Za-z]+/g, " ").replace(/_\s*([A-Za-z0-9]+)/g, "$1");
+/**
+ * A text's four readings for the term matchers (as written, math folded, as a reader sees it, and that folded), each
+ * computed once per text: a course's index matches every unit against every key term, and recomputing them per pair
+ * made indexing General Chemistry (4,977 units) take three minutes (owner 2026-12-03). Pure: same text, same readings.
+ */
+const VIEWS = new Map();
+function textViews(raw) {
+  let v = VIEWS.get(raw);
+  if (!v) {
+    if (VIEWS.size >= 50_000) VIEWS.clear();
+    const seen = readerView(raw);
+    v = [raw, foldMath(raw), seen, foldMath(seen)];
+    // the four readings lower-cased, for the literal pre-test below (ſ folds to s under /iu, K is lower-cased to k)
+    v.low = v.map((x) => x.toLowerCase().replace(/ſ/g, "s")).join("\n");
+    VIEWS.set(raw, v);
+  }
+  return v;
+}
+/**
+ * A pattern's necessary literals: for each form, its longest run of ASCII letters, lower-cased (escapeForm keeps a
+ * form's letters literal and in order, so a text the pattern matches, in any letter case, contains that run). Null when
+ * a form has no such run: then nothing can be ruled out and the pattern is always tried. A pre-test only: a text holding
+ * none of them can't match, and every other text is matched by the pattern itself, so the result never changes.
+ */
+function literalsOf(forms) {
+  const out = [];
+  for (const f of forms) {
+    const runs = String(f).toLowerCase().match(/[a-z]+/g);
+    if (!runs) return null;
+    out.push(runs.reduce((a, b) => (b.length > a.length ? b : a)));
+  }
+  return out;
+}
+const mayHold = (lits, low) => lits === null || lits.some((l) => low.includes(l));
 const escapeForm = (l) => l.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]").replace(/\s+/g, "\\s+");
 const formsPattern = (forms, flags) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.map(escapeForm).join("|")})(?:e?s)?(?![\\p{L}\\p{N}])`, flags);
 /** A key term's label as a pattern: its plural (s/es), either apostrophe, and any declared alias (F8). */
@@ -155,7 +189,8 @@ export function termMatcher(t) {
   const res = [long.length && formsPattern(long, "iu"), short.length && formsPattern(short, "u")].filter(Boolean);
   // read on the text as written AND as a reader sees it (red team R4 coherence F1): "**Endothermic** reaction" is a use
   // of "endothermic reaction" — emphasis, links and markup gone
-  return (text) => { const raw = String(text || ""), seen = readerView(raw); return [raw, foldMath(raw), seen, foldMath(seen)].some((t) => res.some((re) => re.test(t))); };
+  const lits = literalsOf([...long, ...short]);
+  return (text) => { const v = textViews(String(text || "")); return mayHold(lits, v.low) && v.some((t) => res.some((re) => re.test(t))); };
 }
 
 // ---- numbered questions ----------------------------------------------------------------------------------------
@@ -275,7 +310,8 @@ export function headWordMatcher(def, defs) {
   const ws = termHeadWords(def, defs);
   if (!ws.length) return null;
   const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${ws.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?:['’]s)?(?![\\p{L}\\p{N}])`, "iu");
-  return (text) => { const raw = String(text || ""); return re.test(raw) || re.test(readerView(raw)); };
+  const lits = literalsOf(ws);
+  return (text) => { const raw = String(text || ""), v = textViews(raw); return mayHold(lits, v.low) && (re.test(raw) || re.test(v[2])); };
 }
 const chapterOfUnit = (u) => /\/([^/]+?)(?:\.slides)?\.md$/.exec(u?.locator?.deliverable || "")?.[1] ?? null;
 

@@ -1,5 +1,26 @@
 # Coursewerk changelog
 
+## v1.3.1 (2026-12-03)
+
+Owner 2026-12-03: **a one-chapter Quick check took about 6 minutes, 2–3 was the target.** Measured on a local copy of
+General Chemistry with no AI and no network (a stub helper), so the time was Coursewerk's own: get 19 s, **index 3 min
+7 s**, the chapter check's mechanical part **2 min 7 s**, finish 21 s (5.9 minutes). Three hot spots, each now computed
+once instead of over and over; every check finds exactly what it found before (same findings, same headline on the same
+course). Patch version: no command, record or output changes.
+
+- **Key-term matching** (`core/dependencies.mjs`, `termMatcher`, `headWordMatcher`): the index matches every unit against
+  every key term (4,977 units × 277 terms, four readings of each text). A text's four readings are now computed once, and
+  a term's pattern is tried only on a text that holds one of its letter runs (a necessary condition: the result is the
+  pattern's own; the Kelvin sign and the long s fold as the case-insensitive pattern folds them).
+- **The decision log's chain is verified once per text** (`records/log.mjs`, `verifyLog`): one index run verified the
+  33 MB log about a dozen times. The verdict is remembered by the text's SHA-256; any changed byte is verified in full.
+- **Write detection reads only what changed** (`skeleton/snapshot.mjs`, `treeId`): the check fingerprints the whole
+  package before and after each module (about 15 times, 160 MB each). A file's hash is now reused while its size,
+  inode, device, modification and change times are the same to the nanosecond (any write moves the change time); a file
+  changed in the last 2 seconds is always read again.
+- Measured after: get 16 s, index 42 s, check 32 s, finish 15 s (**1.8 minutes**, from 5.9), same findings.
+- Tests: `tests/speed-caches.test.mjs` (each cache against the uncached computation).
+
 ## v1.3.0 (2026-12-02)
 
 Owner 2026-12-02: **a check is one command.** Measured on testing (a one-chapter Quick check of General Chemistry chapter 1,

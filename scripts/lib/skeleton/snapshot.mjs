@@ -10,12 +10,26 @@ const LARGE = 64 * 1024 * 1024;
 
 /** A file's identity for write detection: its content hash, or — past 64 MB, or when unreadable — a stat-based mark,
  * so a vanished, unreadable or huge file is reported as a change, never a crash (round P2-3). */
+// A file's hash is reused while its stat is the same to the nanosecond: size, inode, device, modification AND change
+// time (any write moves the change time, and nothing short of the system clock sets it back). One check run took this
+// identity about 15 times over General Chemistry's 160 MB (39 s; owner 2026-12-03). A file changed in the last 2 seconds
+// is always read again, so two writes within one clock tick are never mistaken for none (git's "racy" case).
+const MARKS = new Map();
+const RACY_NS = 2_000_000_000n;
 function fileMark(full) {
   try {
-    const st = fs.statSync(full);
-    if (st.size > LARGE) return `large:${st.size}:${st.mtimeMs}`;
-    return sha256(fs.readFileSync(full));
-  } catch (e) { return `unreadable:${e.code || e.message}`; }
+    const plain = fs.statSync(full);
+    if (plain.size > LARGE) { MARKS.delete(full); return `large:${plain.size}:${plain.mtimeMs}`; }
+    const st = fs.statSync(full, { bigint: true });
+    const stat = `${st.dev}:${st.ino}:${st.size}:${st.mtimeNs}:${st.ctimeNs}`;
+    const known = MARKS.get(full);
+    if (known && known.stat === stat) return known.mark;
+    const mark = sha256(fs.readFileSync(full));
+    const now = BigInt(Date.now()) * 1_000_000n;
+    if (now - st.mtimeNs > RACY_NS && now - st.ctimeNs > RACY_NS) MARKS.set(full, { stat, mark });
+    else MARKS.delete(full);
+    return mark;
+  } catch (e) { MARKS.delete(full); return `unreadable:${e.code || e.message}`; }
 }
 const SKIP_FILES = new Set(["private/coursewerk/LOG.jsonl.lock"]);
 const TEXT_EXT = /\.(md|json|jsonl|txt|csv|yml|yaml|svg|html|mjs|js|css|bib|cff)$/i;

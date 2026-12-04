@@ -53,7 +53,7 @@
       "id": "repo:CHANGELOG.md",
       "path": "CHANGELOG.md",
       "type": "release-metadata",
-      "hash": "83037545285243ef52f10f34b4414729d914c03886a63eaa3d77e9242045faba"
+      "hash": "b489dd2578f9fa2d6375dd8ec71d1e7d0ba0ac9fff2ec87622a923cd9abb65e8"
     },
     {
       "id": "repo:CLAUDE.md",
@@ -533,7 +533,7 @@
       "id": "repo:scripts/lib/core/dependencies.mjs",
       "path": "scripts/lib/core/dependencies.mjs",
       "type": "kernel",
-      "hash": "207055368ccba5bed0a12f51adbbf772b5776f219a5b1f9e2fad1a0d6eee40ce"
+      "hash": "e98d268a78ada4ff562bcc8d28ada0ce91025aaa84383ad75e6fed756ccb8ba4"
     },
     {
       "id": "repo:scripts/lib/core/digest.mjs",
@@ -893,7 +893,7 @@
       "id": "repo:scripts/lib/records/log.mjs",
       "path": "scripts/lib/records/log.mjs",
       "type": "kernel",
-      "hash": "bda4eae1b2198024f8c187fdbe09e88f34575332b630204e620715e92eb34a25"
+      "hash": "ae15ee0e855558f64d48a67806bad4e6334649fb16a4a26bbfe08989f8925cad"
     },
     {
       "id": "repo:scripts/lib/records/paths.mjs",
@@ -995,7 +995,7 @@
       "id": "repo:scripts/lib/skeleton/snapshot.mjs",
       "path": "scripts/lib/skeleton/snapshot.mjs",
       "type": "kernel",
-      "hash": "106a7518df7e9cd5b606bf7ba143fd6c9a8454487b44ddeed5257c9b45bcea91"
+      "hash": "c09393ec0fab13c850b9981dc02d38c461791d223224e87f32b7a91ce7aeda38"
     },
     {
       "id": "repo:scripts/lib/skeleton/wiring.mjs",
@@ -2690,6 +2690,12 @@
       "hash": "4495456f2107bb45b67b79399ee0c7e3a68a0f01c21676f92e1a8d7330521904"
     },
     {
+      "id": "repo:tests/speed-caches.test.mjs",
+      "path": "tests/speed-caches.test.mjs",
+      "type": "test",
+      "hash": "2e833725712a809118f369391c89ec793e4b317a9134203bbf4fcb6e03d6b712"
+    },
+    {
       "id": "repo:tests/spine-v2.test.mjs",
       "path": "tests/spine-v2.test.mjs",
       "type": "test",
@@ -2795,7 +2801,7 @@
       "id": "repo:VERSION",
       "path": "VERSION",
       "type": "release-metadata",
-      "hash": "1c6e945d74b4dc17923055e616b0f50f46d05ba0c4d9d080a481370905d3e614"
+      "hash": "de330ffe0c07a9f297ed7df1ab160eccc9634461998dbd02e8dabb55c165297c"
     }
   ],
   "relationships": [

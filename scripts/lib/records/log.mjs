@@ -92,8 +92,18 @@ function formProblems(text) {
 
 /** Verify one log's chain: sequence, links, hashes, types, parties. Returns a list of failures (empty = sound). */
 export function verifyLog(text) {
-  try { return verifyLogStrict(text); } catch (e) { return [`the log could not be verified: ${e.message}`]; }
+  // Remembered by the text's own hash (owner 2026-12-03): one index run verified General Chemistry's 33 MB log about a
+  // dozen times. Pure: the same text gives the same verdict, so it is verified in full once per process and text.
+  const t = String(text || ""), key = sha256(t);
+  if (!VERIFIED.has(key)) {
+    let failures;
+    try { failures = verifyLogStrict(t); } catch (e) { failures = [`the log could not be verified: ${e.message}`]; }
+    if (VERIFIED.size >= 8) VERIFIED.delete(VERIFIED.keys().next().value);
+    VERIFIED.set(key, failures);
+  }
+  return [...VERIFIED.get(key)];
 }
+const VERIFIED = new Map();
 
 function verifyLogStrict(text) {
   const failures = formProblems(text);
