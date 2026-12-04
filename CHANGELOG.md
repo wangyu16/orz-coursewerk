@@ -1,5 +1,18 @@
 # Coursewerk changelog
 
+## v1.3.2 (2026-12-04)
+
+Owner 2026-12-04: **only the study guide, slides and practice questions need a theme**; concept maps, assessment guides,
+the course map and the course description are working documents, shown as plain rendered text, so people understand
+their roles. Patch version: the site type definition only (1.0.0-dev.8); no command, record or check changes.
+
+- **Site type definition 1.0.0-dev.8** (`req.sitetype.plain-look`): `concept-map`, `assessment-guide`, `course-map` and
+  `readme` say `"look": "plain"` (SITE-TYPE-CONTRACT draft 16: Alembic offers no theme for them and shows them in the
+  family's Plain theme once its carriers carry it). `study-guide`, `slides` and `practice` keep the course's theme per
+  kind. Display only: no path, format, edit rule, role or website flag changes.
+- Tests: `tests/site-type-assets.test.mjs` (the looks; version dev.8). COMPATIBILITY: vendor dev.8 with an Alembic that
+  accepts `look` (Alembic `5919ba67` or later; an older Alembic's strict schema refuses the definition).
+
 ## v1.3.1 (2026-12-03)
 
 Owner 2026-12-03: **a one-chapter Quick check took about 6 minutes, 2–3 was the target.** Measured on a local copy of

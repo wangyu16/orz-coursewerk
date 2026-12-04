@@ -4405,6 +4405,21 @@
       }
     },
     {
+      "id": "req.sitetype.plain-look",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "The site type definition (since 1.0.0-dev.8) marks the working documents plain: concept-map, assessment-guide, course-map and readme say \"look\": \"plain\" (SITE-TYPE-CONTRACT draft 16; Alembic offers no theme for them and shows them plain); study-guide, slides and practice say no look and keep the course's theme per kind. Display only: no document's path, format, edits, who or website changes.",
+      "source": "owner 2026-12-04 (only study guide, slides and practice questions need a theme; concept maps, assessment guides, the course map and descriptions are shown plain, so people understand their roles)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/site-type-assets.test.mjs"
+        ]
+      }
+    },
+    {
       "id": "req.light.chapter",
       "phase": "P11",
       "tiers": [
