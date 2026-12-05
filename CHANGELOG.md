@@ -1,5 +1,15 @@
 # Coursewerk changelog
 
+## v1.3.3 (2026-12-05)
+
+Owner 2026-12-05: **About this course is public, so it wears the front page's theme, and the front page wears the study
+guide theme chosen in Course options.** Patch version: the site type definition only (1.0.0-dev.9).
+
+- **Site type definition 1.0.0-dev.9** (`req.sitetype.plain-look`): `readme` says `"look": "front"` (was `"plain"`), and
+  `website.theme` is `"study-guide"` (SITE-TYPE-CONTRACT draft 17): applying a study guide theme in Course options puts it
+  in the About page too, and the website's front page uses it. Concept maps, assessment guides and the course map stay
+  plain. COMPATIBILITY: vendor dev.9 only into an Alembic that accepts `website.theme` and `look: "front"`.
+
 ## v1.3.2 (2026-12-04)
 
 Owner 2026-12-04: **only the study guide, slides and practice questions need a theme**; concept maps, assessment guides,

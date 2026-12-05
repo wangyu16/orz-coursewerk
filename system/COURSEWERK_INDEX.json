@@ -53,7 +53,7 @@
       "id": "repo:CHANGELOG.md",
       "path": "CHANGELOG.md",
       "type": "release-metadata",
-      "hash": "00620c126f37d625fd524edf5cba04f72607e72419ecc3af6bcf8ff076181542"
+      "hash": "53fc5320481c72a869430737320a72348b1cdde9b6bb45977e40d458be203113"
     },
     {
       "id": "repo:CLAUDE.md",
@@ -65,7 +65,7 @@
       "id": "repo:COMPATIBILITY.md",
       "path": "COMPATIBILITY.md",
       "type": "agent-constitution",
-      "hash": "270bbcceb8db3e9e3e4739d42a039a128d24ffde3041a8f879767f3be49e1397"
+      "hash": "2c783bff799cbcdb22b0331233bd81aa153f8f4c08122e156467a682d9dbf630"
     },
     {
       "id": "repo:design/2026-11-29-light-check-slides-plotly.md",
@@ -1409,7 +1409,7 @@
       "id": "repo:site-type/site-type.json",
       "path": "site-type/site-type.json",
       "type": "repository-support",
-      "hash": "844d74af5fd2ef11d3cc0125cff709c9a267208a93c15173fc4a0a8a0b7dd69b"
+      "hash": "0ef56a05c7329c9220f44b09c6ff6ee4ee9a9b73b2dde34577713ca76bf07147"
     },
     {
       "id": "repo:site-type/starters/assessment-guide.md",
@@ -1583,7 +1583,7 @@
       "id": "repo:system/REQUIREMENTS.json",
       "path": "system/REQUIREMENTS.json",
       "type": "system-governance",
-      "hash": "1684e000c11ec13f2afb7c8bab28cd148dda6b5ae44bac9c0bcec2b073839cc5"
+      "hash": "2580f6aaf66c42517fb9872dac2e2a8b2633e5de61ee5aca00489994b3a41370"
     },
     {
       "id": "repo:system/rounds/P1-records.md",
@@ -2663,7 +2663,7 @@
       "id": "repo:tests/site-type-assets.test.mjs",
       "path": "tests/site-type-assets.test.mjs",
       "type": "test",
-      "hash": "c5970ff46fd5735934c02132280e31cc5325a809970d25dbab94c754b162d86a"
+      "hash": "cc111e02cbb90ade8c099ce7a35c64a4ad1ce91dba3e0216542187e3e0f514ca"
     },
     {
       "id": "repo:tests/site.test.mjs",
@@ -2801,7 +2801,7 @@
       "id": "repo:VERSION",
       "path": "VERSION",
       "type": "release-metadata",
-      "hash": "a934c1143c788f915bc859df1c72790712bf1d44c348a580602dd0939b0ab270"
+      "hash": "c61bea3e460a2c5486fa0a189781dedf9e54be6be16446e76d19034186414d92"
     }
   ],
   "relationships": [

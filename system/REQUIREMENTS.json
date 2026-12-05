@@ -4410,8 +4410,8 @@
       "tiers": [
         "T1"
       ],
-      "statement": "The site type definition (since 1.0.0-dev.8) marks the working documents plain: concept-map, assessment-guide, course-map and readme say \"look\": \"plain\" (SITE-TYPE-CONTRACT draft 16; Alembic offers no theme for them and shows them plain); study-guide, slides and practice say no look and keep the course's theme per kind. Display only: no document's path, format, edits, who or website changes.",
-      "source": "owner 2026-12-04 (only study guide, slides and practice questions need a theme; concept maps, assessment guides, the course map and descriptions are shown plain, so people understand their roles)",
+      "statement": "The site type definition (since 1.0.0-dev.8) marks the working documents plain: concept-map, assessment-guide and course-map say \"look\": \"plain\" (SITE-TYPE-CONTRACT draft 16; Alembic offers no theme for them and shows them plain); study-guide, slides and practice say no look and keep the course's theme per kind. Since 1.0.0-dev.9 the public About page (readme) says \"look\": \"front\" and website.theme is \"study-guide\" (draft 17): the website's front page and the About page wear the course's study guide theme. Display only: no document's path, format, edits, who or website changes.",
+      "source": "owner 2026-12-04 (only study guide, slides and practice questions need a theme; concept maps, assessment guides, the course map and descriptions are shown plain, so people understand their roles); owner 2026-12-05 (About the course is public: it takes the front page's theme, and the front page's theme is the study guide theme chosen in Course options)",
       "status": "closed",
       "evidence": {
         "T1": [

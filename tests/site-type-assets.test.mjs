@@ -66,13 +66,15 @@ test("the course details include a course number and a term, both optional lines
   ]);
   // every detail has exactly the fields Alembic's strict schema accepts, and none is required
   for (const d of def.details) assert.deepEqual(Object.keys(d).sort(), ["id", "label", "max", "type"], d.id);
-  assert.equal(def.version, "1.0.0-dev.8", "a changed definition is a new version (Alembic vendors it by checksum)");
+  assert.equal(def.version, "1.0.0-dev.9", "a changed definition is a new version (Alembic vendors it by checksum)");
 });
 
-test("[req.sitetype.plain-look] the working documents are plain; the teaching pages keep their theme (1.0.0-dev.8)", () => {
+test("[req.sitetype.plain-look] the working documents are plain; the teaching pages keep their theme (1.0.0-dev.8); the About page takes the website's theme, the study guide's (1.0.0-dev.9)", () => {
   const look = Object.fromEntries(def.documents.map((d) => [d.id, d.look ?? "themed"]));
   assert.deepEqual(look, {
     "concept-map": "plain", "study-guide": "themed", slides: "themed", "assessment-guide": "plain",
-    practice: "themed", "course-map": "plain", readme: "plain",
+    practice: "themed", "course-map": "plain", readme: "front",
   });
+  // the website wears the study guide's theme (front page and the About page; 1.0.0-dev.9)
+  assert.equal(def.website.theme, "study-guide");
 });
