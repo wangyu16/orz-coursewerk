@@ -119,7 +119,10 @@ export async function runCheckJob({ level, scope, work = "work", model, env = pr
         again = !r.complete && !!deadline && Date.now() + 10 * 60_000 < deadline;
       }
       const ev = r.checkedThisRun.reduce((a, c) => a + (c.owed?.evidence || 0), 0);
-      if (ev && !inputsDir) sum.evidence = `${ev} fact${ev === 1 ? "" : "s"} still need${ev === 1 ? "s" : ""} evidence: there is no source corpus in this job, so they stay owed`;
+      // the sources the instructor registers (v1.4.0): the facts are checked against them; without any, the facts stay owed
+      if (r.sources?.registered) sum.sources = { registered: r.sources.registered, files: r.sources.files, ...(r.sources.unreadable ? { unreadable: r.sources.unreadable } : {}), ...(r.sources.missing ? { missing: r.sources.missing } : {}) };
+      if (ev && !r.sources?.corpus) sum.evidence = `${ev} fact${ev === 1 ? "" : "s"} still need${ev === 1 ? "s" : ""} evidence: no file is registered as a source, so they stay owed (the instructor can mark a textbook or article in Private as a source)`;
+      else if (ev) sum.evidence = `${ev} fact${ev === 1 ? "" : "s"} still need${ev === 1 ? "s" : ""} evidence: the registered sources did not show ${ev === 1 ? "it" : "them"} (yet)`;
     }
     steps.check = secs(t);
     // finish

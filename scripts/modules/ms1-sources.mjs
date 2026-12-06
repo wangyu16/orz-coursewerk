@@ -1,7 +1,8 @@
 // MS1 — Source intake and pinning (modules.md; F11). Every declared source is pinned in the corpus manifest
 // (inputs/SOURCE_CORPUS.json: retrieval time, text path and hash); a snapshot whose text no longer matches its hash
 // is a defect; the package's compact SOURCE_RECORD.json must mirror the corpus; a unit may cite only declared sources
-// and retrieved references (P7). Every quote a unit's evidence carries must resolve at its span in its pinned text, and
+// and retrieved references (P7), and the teacher's files the instructor registers as sources (v1.4.0; their id is the file's
+// path, known while the logged register covers it: lib/core/sources.mjs). Every quote a unit's evidence carries must resolve at its span in its pinned text, and
 // that text must still match the pin it was quoted from (req.ms1.span); a reference without its pin is an obligation.
 import { trustedSidecarPath } from "../lib/core/unit_records.mjs"; // only records the log wrote are read (R7 H-04)
 import { sha256 } from "../lib/records/canonical.mjs";
@@ -10,6 +11,8 @@ import { canonicalJson } from "../lib/records/canonical.mjs";
 import { base, recheckByRerun } from "./_shared.mjs";
 import { pinLedger, pinnedTexts, snapshotInputReader, makeReferenceRecord, REFERENCE_RECORD } from "../lib/verify/references.mjs";
 import { recheckQuote } from "../lib/verify/admission.mjs";
+import { covers } from "../lib/core/sources.mjs";
+import { REGISTERED_FILE } from "../lib/core/registered_corpus.mjs";
 
 const IN = "@inputs/";
 function run(s) {
@@ -43,17 +46,19 @@ function evidenceSpans(s, declared) {
   const refs = s.json(`${IN}REFERENCES.json`);
   const record = s.json(REFERENCE_RECORD);
   const refIds = new Set((record?.references || []).map((r) => r.refId));
-  const pinned = (s.json(`${IN}SOURCE_CORPUS.json`) || refs) ? pinnedTexts(snapshotInputReader(s)) : null;
+  const pinned = (s.json(`${IN}SOURCE_CORPUS.json`) || refs || s.json(`${IN}${REGISTERED_FILE}`)) ? pinnedTexts(snapshotInputReader(s)) : null;
   if (record && refs && canonicalJson(record) !== canonicalJson(makeReferenceRecord(refs, (record.references || []).map((r) => r.refId))))
     out.push({ kind: "reference-record-mismatch", units: [], evidence: { type: "rule", rule: "REFERENCE_RECORD.json mirrors the inputs' REFERENCES.json exactly" } });
-  const known = new Set([...declared, ...refIds]);
   const ledger = pinLedger(s.text("private/coursewerk/LOG.jsonl"));
+  // a registered source (v1.4.0, req.sources.anchor) is known by its path while the instructor's register covers it
+  const isKnown = (c) => known.has(c) || covers(ledger.register, c);
+  const known = new Set([...declared, ...refIds]);
   for (const p of s.paths.filter((x) => x.startsWith("private/coursewerk/units/") && x.endsWith(".json")).filter(trustedSidecarPath(s.text("private/coursewerk/LOG.jsonl"))).sort()) {
     for (const u of s.json(p)?.units || []) {
       const cited = [...(u.origin?.kind === "source-derived" ? [u.origin.source] : []), ...(u.evidence || []).flatMap((e) => [e.source, ...(e.quotes || []).map((q) => q.source)]).filter(Boolean)];
-      for (const c of [...new Set(cited)]) if (!known.has(c)) out.push({ kind: "evidence-source-undeclared", units: [u.id], evidence: { type: "rule", rule: "a unit cites only declared sources and pinned references", source: c } });
+      for (const c of [...new Set(cited)]) if (!isKnown(c)) out.push({ kind: "evidence-source-undeclared", units: [u.id], evidence: { type: "rule", rule: "a unit cites only declared sources and pinned references", source: c } });
       for (const e of u.evidence || []) for (const q of e.quotes || []) {
-        if (!known.has(q.source)) continue;
+        if (!isKnown(q.source)) continue;
         if (!pinned) { out.push({ kind: "reference-unpinned", units: [u.id], evidence: { type: "missing", what: `the pinned text of ${q.source} (run the gate with --inputs)` } }); continue; }
         const t = pinned.get(q.source);
         if (!t) { out.push({ kind: "reference-unpinned", units: [u.id], evidence: { type: "missing", what: `a pinned text for ${q.source}` } }); continue; }

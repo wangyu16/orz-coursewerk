@@ -618,7 +618,10 @@ const confirmEdit = (what, party, at, text, edges, hashes) => (u) => {
 };
 
 /** The verdict path admits evidence for a unit's CURRENT facts (only the harness writes it; admission.mjs decided it). */
-export function admitEvidence(root, reader, unitId, evidence) {
+// `replace` (v1.4.0, req.sources.anchor): the dispatch ids of earlier quote-verified evidence for the same facts that this
+// evidence replaces — evidence quoted from a registered source's older text, checked again (verifySemi recheck). Removing
+// evidence never clears anything: the unit then stands on the new evidence alone.
+export function admitEvidence(root, reader, unitId, evidence, { replace = [] } = {}) {
   const { units } = context(root, reader);
   const u = units.find((x) => x.id === unitId);
   if (!u) throw new Error(`no such unit: ${unitId}`);
@@ -641,7 +644,8 @@ export function admitEvidence(root, reader, unitId, evidence) {
     if (b.hashed && b.factHash !== evidence.factHash) throw new Error(`${unitId}: ${evidence.dispatch} checked other facts than the unit states now`);
     if (b.status === "contradicted") throw new Error(`${unitId}: ${evidence.dispatch} found the unit's claims contradicted: it is no evidence for them`);
   }
-  rewriteUnits(root, [unitId], (x) => { x.evidence = [...(x.evidence || []).filter((e) => !(e.type === evidence.type && e.factHash === evidence.factHash && e.dispatch === evidence.dispatch)), evidence]; });
+  const replaced = new Set(replace || []);
+  rewriteUnits(root, [unitId], (x) => { x.evidence = [...(x.evidence || []).filter((e) => !(e.type === evidence.type && e.factHash === evidence.factHash && e.dispatch === evidence.dispatch) && !(e.type === "quote-verified" && replaced.has(e.dispatch))), evidence]; });
 }
 
 /** Absolute reviews that count: a logged dispatch whose prompt and answer the log binds, and whose review parses and

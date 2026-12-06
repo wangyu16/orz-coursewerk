@@ -43,7 +43,8 @@
     "orz-markdown": "^2.10.0",
     "orz-mdhtml": "^1.0.1",
     "orz-paged": "^1.0.0",
-    "orz-slides": "^1.0.0"
+    "orz-slides": "^1.0.0",
+    "unpdf": "^2.2.3"
   },
   "engines": {
     "node": ">=20.16"

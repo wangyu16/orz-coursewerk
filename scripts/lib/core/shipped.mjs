@@ -33,7 +33,8 @@ const CHAPTER_FILE = /^(?:study-guide|slides|practice|concepts|assessment-suppor
  *   - at the root, only what the Alembic contract allows there and a reader needs (manifest, LICENSE, README.md,
  *     CITATION.cff);
  *   - every other folder as before (study-guide/, slides/, practice/, concepts/, assessment-support/, materials/,
- *     current/, private/ …: every file in them ships, and is read or refused — D42; a folder Alembic does not accept
+ *     current/, private/ …: every file in them ships, and is read or refused — D42 (but Alembic's own private/files/ and
+ *     private/sources/, which only Alembic writes and never publishes, v1.4.0); a folder Alembic does not accept
  *     is refused by its contract at pack);
  *   - under metadata/, only the attribution (ATTRIBUTION.md) and a document a student reads (a declared or
  *     administrative document placed there) — never a working record: the log, unit and verification records,
@@ -75,6 +76,9 @@ export function shippedFiles(pkg, { keep = () => true, course = true } = {}) {
     if (r.startsWith("assets/")) { assets.push(r); continue; }
     // the working record never ships; the public record does (records layout: private/coursewerk/, provenance/coursewerk/)
     if (r.startsWith("private/coursewerk/")) { out("working record"); continue; }
+    // Alembic's own paths (SITE-TYPE-CONTRACT §4): the teacher's uploaded files and source pointers. Only Alembic writes
+    // them and they are never published, so a package never carries them and nothing is asked to read them (v1.4.0)
+    if (r.startsWith("private/files/") || r.startsWith("private/sources/")) { out("Alembic's own"); continue; }
     if (r.startsWith("provenance/coursewerk/")) { files.push(r); continue; }
     if (r.startsWith("metadata/")) { if (read.has(r)) files.push(r); else out("working record"); continue; }
     files.push(r);

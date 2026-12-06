@@ -58,6 +58,12 @@ Pin the sources:
 - after media changes, `scripts/generate_attribution.mjs`;
 - see `docs/assurance-kernel.md`.
 
+**Register the instructor's own files as sources,** when they say which (the textbook, articles, raw documents in
+`private/files/`; a folder covers the files added to it later): `sources.mjs register --path private/files/<name> |
+private/files/<folder>/ --name … --words "…"` (logged; `unregister` the same way; `list`). Only a registered file is a
+source, never one inferred from its folder. The registered files are read as text (PDF, Word, HTML, plain text), pinned by
+their content, and are the corpus the gate, `verify.mjs` and the thorough check use, with or without `--inputs`.
+
 **Declare where verification may look on the web,** in the instructor's words:
 - `verify.mjs destinations --set "<host[/path]>,…" [--context "<subject>"]`;
 - nothing is fetched elsewhere, and only the claim's own words are sent.
@@ -231,7 +237,8 @@ at the chapter's text (the slides' condensation reviews, the quick read's notes,
 current text) and sends to the blind reviewer only what the chapter's units still owe — the slides' condensation reviews
 not yet done, the absolutes' context review, re-verification (a blind review of the current text, then `units.mjs reverify`),
 the blind review of passages no review has read, the link and framing reviews, and the facts' evidence when a source
-corpus is given (`--inputs`). Then the gate at the thorough level, once; each chapter's verdict is its findings and its
+corpus is given (`--inputs`) or the instructor registered sources (and again, for a fact quoted from a registered file
+that changed since). Then the gate at the thorough level, once; each chapter's verdict is its findings and its
 plan's approval. A chapter checked thoroughly and unchanged since, owing nothing a run could do, is skipped. Its record
 (level thorough, in `checks/<yyyy-mm>.jsonl`, and `checks/chapters/<slug>.thorough.md`) names the quick record it built on, by
 hash.
@@ -278,6 +285,7 @@ To read or present the materials locally, assemble the framework shells: `script
 | quick check | `scripts/quick_check.mjs` — `--chapter <slug>` (one chapter: its quick read, fast checks and report), `--course` (the chapters not checked at their text, then the wrap-up and the report), `--plan` |
 | thorough check | `scripts/thorough_check.mjs` — `--chapter <slug>`, `--course` (what each chapter still owes, on top of the quick check, then the gate at the thorough level), `--plan` |
 | a check as one job command | `scripts/quick_check_job.mjs`, `scripts/thorough_check_job.mjs` — `--scope chapter <slug>` \| `--scope course`: the whole Alembic job in one command |
+| sources | `scripts/sources.mjs` — `register` / `unregister --path <private/files/… or a folder/> --name … --words "…"` (the instructor's act, logged; the register is `private/coursewerk/sources.json`), `list [--read]`; in a job, `scripts/sources_job.mjs --add\|--remove --scope-line "Scope: files <path>"` |
 | check level, slide style | `coursewerk.mjs check-level` and `coursewerk.mjs slide-style` — the instructor's settings, in their words |
 | block ids | `scripts/block_ids.mjs --root <pkg> [--mint]` — an FC-02 id on every study-guide `##` section (nothing else changes) |
 | pack | `scripts/pack.mjs` (checks the newest Alembic contract first); `scripts/alembic_check.mjs` checks it on its own |

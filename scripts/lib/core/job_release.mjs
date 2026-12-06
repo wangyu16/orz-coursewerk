@@ -1,7 +1,7 @@
 // The job release for Alembic (req.release.alembic-job, owner 2026-11-02): the folder an Alembic assistant job mounts
 // read-only as `assistant/`. Its top-level CLAUDE.md is the job's instructions (alembic-job/CLAUDE.md); Coursewerk's own
 // CLAUDE.md travels as COURSEWERK.md, and JOB_RELEASE.json marks it as a job release. It holds what the scripts read at run time and production node_modules (the
-// four orz packages and katex), never the tests, the git history, the handover folder, the system index or the website.
+// four orz packages, katex and unpdf), never the tests, the git history, the handover folder, the system index or the website.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,7 +12,8 @@ import { JOB_RELEASE } from "../frames.mjs";
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 export const RELEASE_DIRS = Object.freeze(["scripts", "skills", "docs", "format-contracts", "templates"]);
 export const RELEASE_FILES = Object.freeze(["PROCEDURE.md", "VERSION", "package.json", "LICENSE"]);
-export const RUNTIME_PACKAGES = Object.freeze(["orz-markdown", "orz-mdhtml", "orz-slides", "orz-paged", "katex", "katex/contrib/mhchem"]);
+// unpdf (v1.4.0): the text of a registered PDF source, in pure JavaScript (pdf.js built for servers; MIT; ~3.5 MB, no dependencies)
+export const RUNTIME_PACKAGES = Object.freeze(["orz-markdown", "orz-mdhtml", "orz-slides", "orz-paged", "katex", "katex/contrib/mhchem", "unpdf"]);
 const SKIP = new Set([".DS_Store", "node_modules", ".git"]);
 
 function copyTree(from, to) {
@@ -55,7 +56,7 @@ export function packJobRelease(outDir, { repo = REPO, install = true, npmEnv = p
       fs.renameSync(path.join(tmp, "node_modules"), path.join(outDir, "node_modules"));
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
     // every runtime package resolves from inside the release, and the scripts that use them load
-    const probe = `const out = {}; for (const p of ${JSON.stringify([...RUNTIME_PACKAGES, "./scripts/lib/core/printed.mjs", "./scripts/lib/core/house_notation.mjs", "./scripts/lib/core/site_host.mjs", "./scripts/lib/skeleton/gate.mjs", "./scripts/lib/core/slide_provenance.mjs", "./scripts/lib/core/fidelity.mjs", "./scripts/lib/core/light_checks.mjs", "./scripts/lib/core/chapter_check.mjs", "./scripts/lib/core/check_job.mjs", "./scripts/lib/core/thorough_check.mjs"])}) { try { await import(p); out[p] = true; } catch (e) { out[p] = e.message; } } console.log(JSON.stringify(out));`;
+    const probe = `const out = {}; for (const p of ${JSON.stringify([...RUNTIME_PACKAGES, "./scripts/lib/core/printed.mjs", "./scripts/lib/core/house_notation.mjs", "./scripts/lib/core/site_host.mjs", "./scripts/lib/skeleton/gate.mjs", "./scripts/lib/core/slide_provenance.mjs", "./scripts/lib/core/fidelity.mjs", "./scripts/lib/core/light_checks.mjs", "./scripts/lib/core/chapter_check.mjs", "./scripts/lib/core/check_job.mjs", "./scripts/lib/core/thorough_check.mjs", "./scripts/lib/core/sources_job.mjs", "./scripts/lib/core/source_text.mjs"])}) { try { await import(p); out[p] = true; } catch (e) { out[p] = e.message; } } console.log(JSON.stringify(out));`;
     const r = spawnSync(process.execPath, ["--input-type=module", "-e", probe], { cwd: outDir, encoding: "utf8" });
     Object.assign(resolved, JSON.parse(r.stdout || "{}"));
     const bad = Object.entries(resolved).filter(([, v]) => v !== true);

@@ -44,6 +44,10 @@ node scripts/check_oer.mjs --package package --inputs inputs --for-discovery --r
   URL, structured retrieval/byte metadata, versioned extractor, hashed comparison text/word count, or a dated
   human attestation. Duplicate text and Wikipedia page/revision identities fail. The exact compact mirror in
   `private/coursewerk/SOURCE_RECORD.json` must be current. Scaffolding never counts.
+- **Registered sources** (v1.4.0) — the teacher's own files the instructor registered (`scripts/sources.mjs`, the
+  instructor's act in their words; `private/coursewerk/sources.json` mirrors the logged register; a folder covers files
+  added later) are read as text, pinned by content under their own path, and checked against like the corpus. Only a
+  registered file is a source, never one inferred from its folder.
 - **Focused key-fact critique** — `private/coursewerk/KEY_FACT_REVIEW.json` covers identity, source/version, licenses,
   media rights, attribution, and at least one traced key fact per chapter. Light requires a context-reset
   same-model pass; Full requires cross-model review; evidence or teaching edits invalidate its hashes.

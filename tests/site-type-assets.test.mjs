@@ -24,7 +24,7 @@ test("the plans are kept off the website (req.sitetype.plans-off-website)", () =
 
 test("the definition offers one update task to the owner and deputy (req.sitetype.tasks)", () => {
   // the update is the one task offered; the quick and the thorough check are ready-made tasks beside it (owner 2026-11-29)
-  assert.deepEqual(def.tasks.map((x) => x.id), ["upgrade", "quick-check", "thorough-check"]);
+  assert.deepEqual(def.tasks.map((x) => x.id), ["upgrade", "quick-check", "thorough-check", "use-as-source", "stop-source"]);
   assert.deepEqual(def.tasks.filter((x) => x.offer).map((x) => x.id), ["upgrade"]);
   const t = def.tasks.find((x) => x.id === "upgrade");
   assert.equal(t.id, "upgrade");
@@ -66,7 +66,7 @@ test("the course details include a course number and a term, both optional lines
   ]);
   // every detail has exactly the fields Alembic's strict schema accepts, and none is required
   for (const d of def.details) assert.deepEqual(Object.keys(d).sort(), ["id", "label", "max", "type"], d.id);
-  assert.equal(def.version, "1.0.0-dev.9", "a changed definition is a new version (Alembic vendors it by checksum)");
+  assert.equal(def.version, "1.0.0-dev.10", "a changed definition is a new version (Alembic vendors it by checksum)");
 });
 
 test("[req.sitetype.plain-look] the working documents are plain; the teaching pages keep their theme (1.0.0-dev.8); the About page takes the website's theme, the study guide's (1.0.0-dev.9)", () => {
@@ -77,4 +77,22 @@ test("[req.sitetype.plain-look] the working documents are plain; the teaching pa
   });
   // the website wears the study guide's theme (front page and the About page; 1.0.0-dev.9)
   assert.equal(def.website.theme, "study-guide");
+});
+
+test("[req.sources.job] the definition names its sources register and offers \"Use as a source\" and \"Stop using as a source\" on a private file or folder, to the course lead, each one command (1.0.0-dev.10)", () => {
+  // SITE-TYPE-CONTRACT §5 draft 18: Alembic reads the register to show a Source mark, and offers a `files` task in Private → Files
+  assert.deepEqual(def.sources, { registry: "private/coursewerk/sources.json" });
+  assert.ok(def.sources.registry.startsWith(`${def.records.private}/`), "the register is one of the type's records");
+  const use = def.tasks.find((x) => x.id === "use-as-source"), stop = def.tasks.find((x) => x.id === "stop-source");
+  assert.equal(use.title, "Use as a source"); assert.equal(stop.title, "Stop using as a source");
+  for (const [t, flag] of [[use, "--add"], [stop, "--remove"]]) {
+    assert.deepEqual(t.scopes, ["files"]); assert.equal(t.who, "lead"); assert.equal(t.offer, undefined);
+    assert.ok(t.summary.length <= 200 && t.instruction.length <= 4000 && t.title.length <= 80);
+    assert.match(t.instruction, new RegExp(`node assistant/scripts/sources_job\\.mjs ${flag} --scope-line "<the request's Scope line`));
+    assert.match(t.instruction, /Scope: files private\/files\//);
+    assert.match(t.instruction, /instructor's own decision/);
+    assert.match(t.instruction, /Never mention commands/);
+    assert.ok(readFileSync(new URL("../scripts/sources_job.mjs", import.meta.url), "utf8").length > 0);
+  }
+  assert.equal(def.version, "1.0.0-dev.10");
 });

@@ -24,6 +24,7 @@
 //     made promotion record citing its bar is in the log; trial findings are delivered as questions and never
 //     interrupt; experimental modules run only when enabled;
 //   * NO WRITES: a module that changed the tree has its findings discarded and the skeleton raises a defect naming it.
+import { registeredInputs } from "../core/registered_corpus.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -121,6 +122,9 @@ export function hostRun(file, snapshotText, timeoutMs) {
 // modules run again one at a time, where a write is attributed as always. Default 1 (COURSEWERK_MODULE_PARALLEL), one at a time.
 export function runCheckpoint({ root, checkpoint, profile, registry = { schemaVersion: 1, modules: [], __noStandard: true }, moduleDir = DEFAULT_MODULE_DIR, timeoutMs = null, inputsDir = null, include = null, only = null, parallel = null }) {
   parallel = Math.max(1, Math.min(8, Number(parallel ?? process.env.COURSEWERK_MODULE_PARALLEL ?? 1) || 1));
+  // the sources the instructor registers are pinned texts too (v1.4.0, req.sources.anchor): added to a given corpus, or the
+  // course's own cache when none is given; nothing changes for a course that registers none
+  inputsDir = registeredInputs(root, inputsDir);
   const snapshot = createSnapshot(root, { profile, checkpoint, inputsDir, include });
   timeoutMs ??= moduleTimeoutMs(snapshot.paths.length);
   const findings = [];

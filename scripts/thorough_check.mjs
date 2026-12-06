@@ -8,6 +8,7 @@
 // The blind verifier is COURSEWERK_VERIFIER (default: headless claude -p). Prints JSON; exit 0 ran, 2 usage, 3 could not run.
 import fs from "node:fs";
 import { progress } from "./lib/core/progress.mjs";
+import { registeredInputs } from "./lib/core/registered_corpus.mjs";
 import { thoroughPlan, thoroughRun } from "./lib/core/thorough_check.mjs";
 
 const args = process.argv.slice(2);
@@ -23,7 +24,7 @@ if (!(Number.isInteger(parallel) && parallel >= 1 && parallel <= 8)) fail("--par
 if (!(minutes > 0 && minutes <= 600)) fail("--minutes: 1–600");
 try {
   if (flag("--plan")) {
-    const plan = thoroughPlan(root, { evidence: !!opt("--inputs") });
+    const plan = thoroughPlan(root, { evidence: !!registeredInputs(root, opt("--inputs") || null) });
     console.log(JSON.stringify({ chapters: plan.length, current: plan.filter((p) => p.current).length, plan }, null, 2));
     process.exit(0);
   }

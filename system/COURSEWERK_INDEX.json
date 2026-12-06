@@ -41,7 +41,7 @@
       "id": "repo:alembic-job/CLAUDE.md",
       "path": "alembic-job/CLAUDE.md",
       "type": "repository-support",
-      "hash": "524934b8f28d5c719c83fd3152f02335919aa0a2e35b2ff7ea6f8734e9053be1"
+      "hash": "4360200648d57aad9640278bcaaafa63fdb8c3512ae0694eb2c9087947f0f43b"
     },
     {
       "id": "repo:bootstrap/init.sh",
@@ -53,19 +53,19 @@
       "id": "repo:CHANGELOG.md",
       "path": "CHANGELOG.md",
       "type": "release-metadata",
-      "hash": "53fc5320481c72a869430737320a72348b1cdde9b6bb45977e40d458be203113"
+      "hash": "7457782319b1580c9b637b56d6f3329c62f9415d510d35f365205b3e97112014"
     },
     {
       "id": "repo:CLAUDE.md",
       "path": "CLAUDE.md",
       "type": "agent-constitution",
-      "hash": "cc929d1aedff176e4713e11ba04fff16bdca7654b54027f26e214b6c3d822081"
+      "hash": "71f464c5f61b64987f28cb940f3bef82fbce6ea213270b82e753f5b71c563149"
     },
     {
       "id": "repo:COMPATIBILITY.md",
       "path": "COMPATIBILITY.md",
       "type": "agent-constitution",
-      "hash": "2c783bff799cbcdb22b0331233bd81aa153f8f4c08122e156467a682d9dbf630"
+      "hash": "d6c759faf8ede682a33cdf79b0c088524fac0ce40033cc53a39da8e0436a03a2"
     },
     {
       "id": "repo:design/2026-11-29-light-check-slides-plotly.md",
@@ -173,7 +173,7 @@
       "id": "repo:format-contracts/deliverables.md",
       "path": "format-contracts/deliverables.md",
       "type": "documentation",
-      "hash": "d758f7281f47a853b512a87137ffe3145522b081b8b9fa8978d317a30fa170cd"
+      "hash": "ab0e8ffe5d4415daee55f7e06e3a3267fb774bedee71d4fd3f9a536d185c182a"
     },
     {
       "id": "repo:GEMINI.md",
@@ -203,13 +203,13 @@
       "id": "repo:package.json",
       "path": "package.json",
       "type": "release-metadata",
-      "hash": "9f43740a4b3b937bd35814ce466def7aaccd6787d9893a60825f48e269059035"
+      "hash": "98a0344ebe1ad56e6a5a2129583c3b79e57158dc5d3a07edc1b82501e142d49e"
     },
     {
       "id": "repo:PROCEDURE.md",
       "path": "PROCEDURE.md",
       "type": "agent-constitution",
-      "hash": "f9ecc605d1342bb2ecf5d02a01c004e7e5284e43b9be90b0e405e3c9d81f901c"
+      "hash": "9da481706dc560d76063d6f24bc8c96f289176f74d724da6160d50b2a3c36f4a"
     },
     {
       "id": "repo:README.md",
@@ -503,7 +503,7 @@
       "id": "repo:scripts/lib/core/check_job.mjs",
       "path": "scripts/lib/core/check_job.mjs",
       "type": "kernel",
-      "hash": "5ebe0bd33aece7abd0c0a4a4f67429b0323770d8973edcb3e4d9f54f311d84c8"
+      "hash": "44e0ab111cd668ce48f13bcb496768091a3f45ca27852cf3703b0eac2102bbcb"
     },
     {
       "id": "repo:scripts/lib/core/check_level.mjs",
@@ -569,7 +569,7 @@
       "id": "repo:scripts/lib/core/job_release.mjs",
       "path": "scripts/lib/core/job_release.mjs",
       "type": "kernel",
-      "hash": "bd393cf433f7eb3887d50dba895601a1dd0892ba23e33dec5ec5dd1ba16f3c97"
+      "hash": "7603049b3f46ba8a17274b88451323f838d9fe0ec33d6576bf26bce35b4af3d0"
     },
     {
       "id": "repo:scripts/lib/core/job_steps.mjs",
@@ -617,7 +617,7 @@
       "id": "repo:scripts/lib/core/obligations.mjs",
       "path": "scripts/lib/core/obligations.mjs",
       "type": "kernel",
-      "hash": "1c0f3eb8634107250733448a1e7228a9bc59bbb179264e689ad5bb0491ea6597"
+      "hash": "7b6d3042ad58694515d0d6109fd3532d18f1bb41bd1e60ffe9c17e65502c087d"
     },
     {
       "id": "repo:scripts/lib/core/pack_v2.mjs",
@@ -668,6 +668,12 @@
       "hash": "aabe8f7c7301335d6be3e568d49a757f5715073f929dec34d924dd9a0fc0f07d"
     },
     {
+      "id": "repo:scripts/lib/core/registered_corpus.mjs",
+      "path": "scripts/lib/core/registered_corpus.mjs",
+      "type": "kernel",
+      "hash": "dfa914c52563f78ec06ffb3a00a8e051d33f75bc885f8ebe354c4241f15c27a0"
+    },
+    {
       "id": "repo:scripts/lib/core/relink.mjs",
       "path": "scripts/lib/core/relink.mjs",
       "type": "kernel",
@@ -689,7 +695,7 @@
       "id": "repo:scripts/lib/core/shipped.mjs",
       "path": "scripts/lib/core/shipped.mjs",
       "type": "kernel",
-      "hash": "fd995269bc34d6f14d1b48200f949e47fa348c558aec030e58046ffc2104ee9c"
+      "hash": "716b1a9c2c79fea76c0ade007ac809dae4905ab24c93d1d2d3ca741da5adf8f1"
     },
     {
       "id": "repo:scripts/lib/core/site_export.mjs",
@@ -722,6 +728,30 @@
       "hash": "ddaa56955769ee661db14be37aeeba43e508a0501aa05b2df25e41b6a038e3cc"
     },
     {
+      "id": "repo:scripts/lib/core/source_extract_worker.mjs",
+      "path": "scripts/lib/core/source_extract_worker.mjs",
+      "type": "kernel",
+      "hash": "2a8b10e9c3be758bd1cee519ef5f15a891ddb1ec9187b4b50cf81e69a501fff5"
+    },
+    {
+      "id": "repo:scripts/lib/core/source_text.mjs",
+      "path": "scripts/lib/core/source_text.mjs",
+      "type": "kernel",
+      "hash": "cb5778c0410434a1865463d2efaaf6bc737e6ce3627031c29ed26030a7c0ac61"
+    },
+    {
+      "id": "repo:scripts/lib/core/sources_job.mjs",
+      "path": "scripts/lib/core/sources_job.mjs",
+      "type": "kernel",
+      "hash": "fc9d79061cdf3e816a81c5ff4bda6e2768e2b3d85b76d248cd8260ade415b805"
+    },
+    {
+      "id": "repo:scripts/lib/core/sources.mjs",
+      "path": "scripts/lib/core/sources.mjs",
+      "type": "kernel",
+      "hash": "b33e9026401158db6f604318fb9e63f0b7b2d7a468ffb5562da38f2757a6fa3a"
+    },
+    {
       "id": "repo:scripts/lib/core/spine_detail.mjs",
       "path": "scripts/lib/core/spine_detail.mjs",
       "type": "kernel",
@@ -749,7 +779,7 @@
       "id": "repo:scripts/lib/core/thorough_check.mjs",
       "path": "scripts/lib/core/thorough_check.mjs",
       "type": "kernel",
-      "hash": "c5c9589f001c7b4ef28228ab7a0d7c0ac7960124a590c9b9cb5d8e2379238af1"
+      "hash": "c24caa1b37235d7de21187bf07ec23782554ed9dece907f7fa456bcc16261b3e"
     },
     {
       "id": "repo:scripts/lib/core/unit_records.mjs",
@@ -947,7 +977,7 @@
       "id": "repo:scripts/lib/skeleton/full_gate.mjs",
       "path": "scripts/lib/skeleton/full_gate.mjs",
       "type": "kernel",
-      "hash": "c9c6ba6910391cd3f1403663c2edb04188c6d1da1b6e90c529987418894ad1e5"
+      "hash": "0731f8a224e188aaf667243d28bf77d2d56516b2fca5fbfbb5dc1cd8a4861027"
     },
     {
       "id": "repo:scripts/lib/skeleton/gate.mjs",
@@ -989,7 +1019,7 @@
       "id": "repo:scripts/lib/skeleton/runner.mjs",
       "path": "scripts/lib/skeleton/runner.mjs",
       "type": "kernel",
-      "hash": "104d08f9d521752f5239e60f979341dddc8e945836f69d29c4b85dca478dc2a8"
+      "hash": "680d67f34e7f6c50e37f38ddcb2b9b527d63ffb9ea9b150763fc98a6a061cfbf"
     },
     {
       "id": "repo:scripts/lib/skeleton/snapshot.mjs",
@@ -1079,7 +1109,7 @@
       "id": "repo:scripts/lib/verify/dispatch.mjs",
       "path": "scripts/lib/verify/dispatch.mjs",
       "type": "kernel",
-      "hash": "676003bbc18867c5695f4509ab83e3c19f4ed83b6f7df5ec7993ddfb12f6f6d4"
+      "hash": "5932d1a8ce34a9b6d72d8c5095671dce62b402fd5e920d6554b29ef74c3a9dcd"
     },
     {
       "id": "repo:scripts/lib/verify/glance.mjs",
@@ -1097,7 +1127,7 @@
       "id": "repo:scripts/lib/verify/references.mjs",
       "path": "scripts/lib/verify/references.mjs",
       "type": "kernel",
-      "hash": "d41ea6c6d656d7d9b20eaa7032cf2fafba17314884fec74efb3b9a4e8ffdeeae"
+      "hash": "4753013c3fee100b1e2c6c55507ee7f14c36d995684c5ca18871c68729e814a2"
     },
     {
       "id": "repo:scripts/lib/verify/retrieval.mjs",
@@ -1115,7 +1145,7 @@
       "id": "repo:scripts/lib/verify/verdicts.mjs",
       "path": "scripts/lib/verify/verdicts.mjs",
       "type": "kernel",
-      "hash": "a10c9dcdd994339947f2b74c914a703baf3ae21b877431713dedf6baa95a5005"
+      "hash": "a76f03af9bf743f7fbc7532ceeb5b1cb518ac29536f979c89fbd511f121002eb"
     },
     {
       "id": "repo:scripts/lib/visual_review.mjs",
@@ -1133,7 +1163,7 @@
       "id": "repo:scripts/modules/ms1-sources.mjs",
       "path": "scripts/modules/ms1-sources.mjs",
       "type": "executable",
-      "hash": "8a7b9b93f913439fc2b01ce7abc49f8be52c7c10120c0c305e994665fe9c3411"
+      "hash": "f475408a90e7ca7b6b0a4db06bf728f53bc12bdbf09a526b1c6111f8d2230467"
     },
     {
       "id": "repo:scripts/modules/ms10-copying.mjs",
@@ -1328,6 +1358,18 @@
       "hash": "178da0bbad038e23f9a5086511068d3f639e866080fe173b860cd1e9eb9bfb27"
     },
     {
+      "id": "repo:scripts/sources_job.mjs",
+      "path": "scripts/sources_job.mjs",
+      "type": "executable",
+      "hash": "357b4d22ac7cebf914e879cb900e5864c8d9723e318695b343e4b5a9d7565633"
+    },
+    {
+      "id": "repo:scripts/sources.mjs",
+      "path": "scripts/sources.mjs",
+      "type": "executable",
+      "hash": "b58a252a30410edfe4ddc0ec4658873a0ad5b5c43b3299b4bf11871e9c92a381"
+    },
+    {
       "id": "repo:scripts/spine.mjs",
       "path": "scripts/spine.mjs",
       "type": "executable",
@@ -1349,7 +1391,7 @@
       "id": "repo:scripts/thorough_check.mjs",
       "path": "scripts/thorough_check.mjs",
       "type": "executable",
-      "hash": "dae3ba90824f8248ed6751c30c24eacac9edb8d5c675ac09d432387cac88aead"
+      "hash": "ebabfdbfb8a288c7bf23c391afb9d797dbb5fc374b73f4d651dc8c8f1ab5463c"
     },
     {
       "id": "repo:scripts/units.mjs",
@@ -1367,7 +1409,7 @@
       "id": "repo:scripts/verify.mjs",
       "path": "scripts/verify.mjs",
       "type": "executable",
-      "hash": "de541ab3f22035b0764479b23a57c908285e78e3f37a074018a758e62941799d"
+      "hash": "b1df74f1604ae210c8dd0d5703d60e4599106fd1f2d496c107352ceb51dffd4f"
     },
     {
       "id": "repo:site-type/licences/all-rights-reserved.txt",
@@ -1409,7 +1451,7 @@
       "id": "repo:site-type/site-type.json",
       "path": "site-type/site-type.json",
       "type": "repository-support",
-      "hash": "0ef56a05c7329c9220f44b09c6ff6ee4ee9a9b73b2dde34577713ca76bf07147"
+      "hash": "a37ac63755b25f35517258aacdc2de71949dd1f8ac4a04f7daebe239acaa03ab"
     },
     {
       "id": "repo:site-type/starters/assessment-guide.md",
@@ -1547,7 +1589,7 @@
       "id": "repo:skills/oer-qa/SKILL.md",
       "path": "skills/oer-qa/SKILL.md",
       "type": "skill",
-      "hash": "d637c6efcb5c22e28bc0159e86ddae534812a8afdc3c4df0320996aa46dc3b76"
+      "hash": "a96d30ed76db95251dc8e83f685874b1755911343f245e826c9568457449f3b1"
     },
     {
       "id": "repo:system/CLAIMS.json",
@@ -1583,7 +1625,7 @@
       "id": "repo:system/REQUIREMENTS.json",
       "path": "system/REQUIREMENTS.json",
       "type": "system-governance",
-      "hash": "2580f6aaf66c42517fb9872dac2e2a8b2633e5de61ee5aca00489994b3a41370"
+      "hash": "cbd58955e5caf51ec5955a6825a6a3241afef10ae1adfc5eb7b262bd11b046ea"
     },
     {
       "id": "repo:system/rounds/P1-records.md",
@@ -2363,7 +2405,7 @@
       "id": "repo:tests/one-command-check.test.mjs",
       "path": "tests/one-command-check.test.mjs",
       "type": "test",
-      "hash": "bb940c3236cf1577090e0fe69fd86788a8be8f5f252cb6c7d0f771dd9fd8422f"
+      "hash": "d3826146b8d477db30d2285854f627f6029522a621d5d495bab58eb003ff9b50"
     },
     {
       "id": "repo:tests/overrides.test.mjs",
@@ -2663,7 +2705,7 @@
       "id": "repo:tests/site-type-assets.test.mjs",
       "path": "tests/site-type-assets.test.mjs",
       "type": "test",
-      "hash": "cc111e02cbb90ade8c099ce7a35c64a4ad1ce91dba3e0216542187e3e0f514ca"
+      "hash": "76ec82e704914913b6b2612cffad19fcb790dd4d4c5f0d271e4d489170571c73"
     },
     {
       "id": "repo:tests/site.test.mjs",
@@ -2688,6 +2730,12 @@
       "path": "tests/source-hygiene.test.mjs",
       "type": "test",
       "hash": "4495456f2107bb45b67b79399ee0c7e3a68a0f01c21676f92e1a8d7330521904"
+    },
+    {
+      "id": "repo:tests/sources.test.mjs",
+      "path": "tests/sources.test.mjs",
+      "type": "test",
+      "hash": "deb7188139c9dd3292f21a815b02eff15d0ca6f947fed615cfef3b4314da32e6"
     },
     {
       "id": "repo:tests/speed-caches.test.mjs",
@@ -2801,7 +2849,7 @@
       "id": "repo:VERSION",
       "path": "VERSION",
       "type": "release-metadata",
-      "hash": "c61bea3e460a2c5486fa0a189781dedf9e54be6be16446e76d19034186414d92"
+      "hash": "4b7147c324d546b4d79f9a8055b0baa3bbb06a1ef52fe7244d4e8c63f11f11df"
     }
   ],
   "relationships": [
@@ -6088,6 +6136,30 @@
       },
       {
         "id": "req.slides.style",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.sources.anchor",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.sources.job",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.sources.register",
         "phase": "P11",
         "tiers": [
           "T1"

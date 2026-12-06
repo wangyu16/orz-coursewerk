@@ -13,7 +13,9 @@
 //              review, the re-verification (a blind review of the current text, then the record, units.mjs reverify),
 //              the blind review of units no review has read at their text (best effort), the link and framing reviews
 //              (verify.mjs alignment), and the evidence for facts (verify.mjs semi, against a pinned source corpus when
-//              one is given: none is in an Alembic job, so there the facts stay owed and the report says so).
+//              one is given, and the sources the instructor registers: v1.4.0, registered_corpus.mjs; in an Alembic job
+//              without registered sources the facts stay owed and the report says so). A fact whose evidence quotes a
+//              registered file at an older version of its text is checked again against it now.
 //   skip       a chapter whose last thorough record is at its current content, complete, and which owes no review now
 //              is skipped (said as unchanged).
 //   verdict    the whole gate at the thorough level, once per run; each chapter's verdict is the gate's findings that
@@ -39,7 +41,8 @@ import { OWED_FOR_THOROUGH } from "./check_level.mjs";
 import { runGate, QUICK_PARALLEL } from "../skeleton/full_gate.mjs";
 import { headlessVerifier } from "../verify/dispatch.mjs";
 import { citedSlides, condensePassed, condenseStatus, runCondense } from "../verify/condense.mjs";
-import { reviewAbsolutes, verifyKnowledge, verifySemi } from "../verify/verdicts.mjs";
+import { admissibleTexts, reviewAbsolutes, staleRegisteredEvidence, verifyKnowledge, verifySemi } from "../verify/verdicts.mjs";
+import { registeredInputs } from "./registered_corpus.mjs";
 import { fsInputReader, pinnedTexts, syncReferenceRecord } from "../verify/references.mjs";
 import { chapterDecks, VERSION } from "./quick_run.mjs";
 
@@ -159,14 +162,17 @@ export async function thoroughChapterWork(root, ch, { owed, verifier, parallel =
   const { reviewAlignment } = await import("../verify/alignment.mjs");
   const al = await review(o.alignment, { parallel, stopAt, tool: (x) => reviewAlignment(root, liveReader(root), { verifier, ...x }) });
   phases.alignment = { owed: o.alignment.length, sent: al.done.length, unscorable: al.results.filter((r) => r.status !== "reviewed").length, left: al.left.length };
-  // 6. the evidence for facts: against a pinned source corpus, when there is one
-  if (o.evidence.length && inputsDir && fs.existsSync(inputsDir)) {
-    step("facts against their sources", o.evidence.length);
+  // 6. the evidence for facts: against a pinned source corpus, when there is one (the registered sources are one: v1.4.0), and
+  //    the facts whose evidence quotes a registered source at an older version of its text, checked again against it now
+  const recheck = owed.recheck || [];
+  const evidenceIds = [...new Set([...o.evidence, ...recheck])].sort();
+  if (evidenceIds.length && inputsDir && fs.existsSync(inputsDir)) {
+    step("facts against their sources", evidenceIds.length);
     const texts = pinnedTexts(fsInputReader(inputsDir));
-    const ev = await review(o.evidence, { parallel, stopAt, tool: (x) => verifySemi(root, liveReader(root), { texts, verifier, ...x }) });
+    const ev = await review(evidenceIds, { parallel, stopAt, tool: (x) => verifySemi(root, liveReader(root), { texts, verifier, recheck, ...x }) });
     try { syncReferenceRecord(root, inputsDir); } catch { /* the reference record is the gate's to report */ }
-    phases.evidence = { owed: o.evidence.length, sent: ev.done.length, admitted: ev.results.filter((r) => r.status === "admitted").length, left: ev.left.length };
-  } else phases.evidence = { owed: o.evidence.length, sent: 0, left: o.evidence.length, ...(o.evidence.length ? { skipped: "no source corpus here (--inputs): the facts stay owed" } : {}) };
+    phases.evidence = { owed: evidenceIds.length, sent: ev.done.length, admitted: ev.results.filter((r) => r.status === "admitted").length, left: ev.left.length, ...(recheck.length ? { recheck: recheck.length } : {}) };
+  } else phases.evidence = { owed: evidenceIds.length, sent: 0, left: evidenceIds.length, ...(evidenceIds.length ? { skipped: "no source corpus here (--inputs, or sources the instructor registers): the facts stay owed" } : {}) };
   const complete = Object.entries(phases).every(([k, p]) => k === "evidence" ? !!p.skipped || !p.left : !p.left);
   return { chapter: ch, title, phases, reusedSlides: before, complete, seconds: secs(t0) };
 }
@@ -276,8 +282,21 @@ export async function thoroughRun(root, { chapters = null, verifier = null, para
   for (const ch of asked) if (!all.includes(ch)) throw new Error(`no chapter ${ch} in alembic.json`);
   verifier ||= headlessVerifier();
   await sayNow(`${label}: reading what each chapter still owes`);
+  // the sources the instructor registers (v1.4.0, req.sources.anchor) are the corpus when none is given, or join it
+  const sources = registeredInputs(root, inputsDir, { withSummary: true });
+  inputsDir = sources.dir;
   const owed = owedWork(root, { reader });
   const evidence = !!(inputsDir && fs.existsSync(inputsDir));
+  if (evidence) {
+    // facts quoted from an older version of a registered file: owed again, in their chapter (a changed file is a new pin)
+    const chOf = unitChapters(root, reader);
+    for (const id of staleRegisteredEvidence(root, reader, admissibleTexts(root, pinnedTexts(fsInputReader(inputsDir))))) {
+      const o = owed.get(chOf.get(id));
+      if (!o) continue;
+      if (!o.evidence.includes(id)) o.evidence = [...o.evidence, id].sort();
+      o.recheck = [...(o.recheck || []), id].sort();
+    }
+  }
   const plan = thoroughPlan(root, { owed, evidence }).filter((p) => asked.includes(p.chapter));
   const todo = plan.filter((p) => !p.current), unchanged = plan.length - todo.length;
   if (course) say(`${label}: ${plan.length} chapters, ${unchanged} unchanged since their thorough check, ${todo.length} to check`);
@@ -293,14 +312,15 @@ export async function thoroughRun(root, { chapters = null, verifier = null, para
   }
   await sayNow(`${label}: every check at the thorough level${course ? "" : ` (for ${plan[0]?.title})`}`);
   const tg = Date.now();
-  const gate = runGate(root, { level: "thorough", cache: true, parallel: QUICK_PARALLEL });
+  const gate = runGate(root, { level: "thorough", cache: true, parallel: QUICK_PARALLEL, inputsDir });
   const files = packageFiles(root), r2 = liveReader(root);
   const records = done.map((w) => writeThoroughReport(root, thoroughChapterReport(root, w.chapter, { gate, work: w, coursewerk, reader: r2, files, seconds: w.seconds })));
   const recs = chapterRecords(root, { level: "thorough" });
   const after = thoroughPlan(root, { evidence });
   const remaining = after.filter((p) => asked.includes(p.chapter) && !p.current && !done.some((w) => w.chapter === p.chapter && w.complete)).map((p) => p.chapter);
   const checkedThisRun = done.map((w) => { const rec = recs.get(w.chapter); return { chapter: w.chapter, title: w.title, seconds: w.seconds, complete: w.complete, publishable: rec?.publishable ?? null, owed: rec?.owed || {} }; });
-  const out = { scope: course ? "course" : "chapter", chapters: plan.length, unchanged, checkedThisRun, gateSeconds: secs(tg), complete: !remaining.length, remaining, stoppedFor, records, gate };
+  const out = { scope: course ? "course" : "chapter", chapters: plan.length, unchanged, checkedThisRun, gateSeconds: secs(tg), complete: !remaining.length, remaining, stoppedFor, records, gate,
+    sources: { registered: sources.registered, files: sources.files, unreadable: sources.unreadable.length, missing: sources.missing.length, corpus: evidence } };
   if (!course) {
     const ch = asked[0], rec = recs.get(ch);
     const fresh = rec || thoroughChapterReport(root, ch, { gate, coursewerk, reader: r2, files }).record;

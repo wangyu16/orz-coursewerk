@@ -39,6 +39,7 @@ import { confirmLinks, declareRetrieval, recordLinkResolutions, fetchAndPin, onT
 import { applyCorrection, correctionsToShow, readmitRecorded, reviewAbsolutes, revertCorrection, verifyKnowledge, verifySemi } from "./lib/verify/verdicts.mjs";
 import { admitEvidence } from "./lib/core/obligations.mjs";
 import { createQaAudits } from "./lib/legacy/qa_audits.mjs";
+import { registeredInputs } from "./lib/core/registered_corpus.mjs";
 
 const [cmd, ...args] = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
@@ -48,7 +49,8 @@ const out = (x) => console.log(JSON.stringify(x, null, 2));
 const root = opt("--root");
 if (!cmd || !root || !fs.existsSync(root)) fail("usage: verify.mjs <destinations|search|fetch|semi|readmit|absolutes|knowledge|alignment|glance|condense|correct|revert|corrections|links|status> --root <package> … (see the header of scripts/verify.mjs)");
 const reader = liveReader(root);
-const inputs = () => { const d = opt("--inputs"); if (!d || !fs.existsSync(d)) fail("--inputs <dir> (the source corpus directory) is required"); return d; };
+// the corpus: --inputs, with the sources the instructor registers added (v1.4.0); without --inputs, the registered sources alone
+const inputs = () => { const d = registeredInputs(root, opt("--inputs") || null); if (!d || !fs.existsSync(d)) fail("--inputs <dir> (the source corpus directory) is required, unless the instructor has registered sources (scripts/sources.mjs)"); return d; };
 // --units narrows a command to the units named; given but empty, it is a mistake, never "every unit" (P10 dogfood)
 const only = () => { if (!args.includes("--units")) return null; const l = String(opt("--units") || "").split(",").filter(Boolean); if (!l.length) fail("--units was given but names no unit: name them, or leave --units out to cover every unit"); return l; };
 const needsEvidence = () => { const acts = loggedInstructorActs(root); return loadUnits(root, reader).filter((u) => unitNeedsEvidence(u) && !hasAdmittedEvidence(u, acts) && (!only() || only().includes(u.id))); };

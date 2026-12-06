@@ -1,6 +1,7 @@
 // Pinned texts a verifier may quote (redesign P7; MS1; req.ms1.span, req.retrieval.claim-only).
 // Two kinds, both outside the package, in the inputs directory beside the source corpus:
 //   declared sources   inputs/SOURCE_CORPUS.json (MS1; prepared by prepare_source_corpus.mjs)
+//   registered sources inputs/REGISTERED.json (v1.4.0; the teacher's files the instructor registered: registered_corpus.mjs)
 //   retrieved refs     inputs/REFERENCES.json + inputs/.coursewerk-reference-text/<refId>.txt — fetched at
 //                      verification time from a declared destination ("cite after"), pinned before use.
 // The package carries the compact mirror private/coursewerk/REFERENCE_RECORD.json (url, time, hash; no text) of the references
@@ -11,6 +12,8 @@ import path from "node:path";
 import { sha256, canonicalJson } from "../records/canonical.mjs";
 import { recordFile } from "../records/paths.mjs";
 import { appendLogRecord, readLogText } from "../records/log.mjs";
+import { covers, registerOf } from "../core/sources.mjs";
+import { REGISTERED_FILE } from "../core/registered_corpus.mjs";
 
 export const REFERENCES_FILE = "REFERENCES.json";
 export const REFERENCE_TEXT_DIR = ".coursewerk-reference-text";
@@ -79,6 +82,8 @@ export function pinLedger(log) {
   const declared = decl?.payload?.event === "retrieval-destinations" ? (decl.payload.destinations || []).map(String) : [];
   const out = new Map();
   for (const r of records) if (r?.party?.role === "harness" && r.payload?.event === "reference-pinned") out.set(r.payload.refId, { sha256: r.payload.sha256, url: r.payload.url ?? null, destination: r.payload.url ? allowed(r.payload.url, declared) : null });
+  // the sources the instructor registers (v1.4.0, sources.mjs): which of the teacher's files a registered pin may come from
+  out.register = registerOf(records);
   return out;
 }
 /** The pins the log vouches for: refId → sha256 — logged by the retrieval service AND inside a destination the
@@ -88,7 +93,10 @@ export function loggedPins(log) {
 }
 /** May this pinned text be evidence? A declared source (the corpus) always; a retrieved reference only when the log
  *  vouches for it at its hash and its URL (pinLedger: inside a declared destination). */
+// A registered source (v1.4.0; req.sources.anchor) only while the instructor's logged register covers its path (the pin's id):
+// a file they stopped using as a source is no evidence, whatever a corpus still holds.
 export function admissiblePin(id, entry, ledger) {
+  if (entry?.kind === "registered") return !!ledger?.register && covers(ledger.register, id) && (!entry.path || entry.path === id);
   const isRef = entry ? entry.kind === "reference" : String(id).startsWith("ref-");
   if (!isRef) return true;
   const p = ledger.get(id);
@@ -123,6 +131,13 @@ export function pinnedTexts(readInput) {
     if (!e.textPath || !e.sha256) continue;
     const text = readInput(e.textPath);
     if (text != null) out.set(e.sourceId, { text, sha256: e.sha256, kind: "source", url: e.canonicalUrl, ok: sha256(text) === e.sha256 });
+  }
+  // the registered sources' pins (registered_corpus.mjs): the id is the file's own path
+  const registered = safeJson(readInput(REGISTERED_FILE));
+  for (const e of registered?.sources || []) {
+    if (!e?.sourceId || !e.textPath || !e.sha256 || out.has(e.sourceId)) continue;
+    const text = readInput(e.textPath);
+    if (text != null) out.set(e.sourceId, { text, sha256: e.sha256, kind: "registered", path: e.path ?? e.sourceId, fileSha256: e.fileSha256 ?? null, ok: sha256(text) === e.sha256 });
   }
   const refs = safeJson(readInput(REFERENCES_FILE));
   for (const r of refs?.references || []) {

@@ -35,6 +35,22 @@ export function verifierCommand(env = process.env) {
 /** Pick candidate passages for a unit's claims from pinned texts: deterministic, ranked by the claim's RARE words
  *  (inverse document frequency over all windows, so "catalyst" outweighs "equilibrium") and by carried facts; at most
  *  two windows per text, so one long page cannot crowd out the others. */
+// A pinned text's windows, computed once per text (v1.4.0: a registered textbook is tens of thousands of sentences, and every
+// unit's check reads them all): the same windows, in the same order, as computing them each time.
+const WINDOWS = new Map();
+function windowsOf(source, text, window) {
+  const key = `${window}\u0000${source}\u0000${text.length}`;
+  const hit = WINDOWS.get(key);
+  if (hit && hit.text === text) return hit.wins;
+  const sents = String(text).split(/(?<=[.!?])\s+(?=[A-Z0-9"(])|\n+/).filter((x) => x.trim()), wins = [];
+  for (let i = 0; i < sents.length; i++) {
+    const w = sents.slice(i, i + window).join(" ").trim();
+    if (w.length >= 40) wins.push({ source, i, text: w, f: folded(w) });
+  }
+  if (WINDOWS.size > 64) WINDOWS.clear();
+  WINDOWS.set(key, { text, wins });
+  return wins;
+}
 export function selectPassages(claims, texts, { max = 10, window = 3, perSource = 2 } = {}) {
   const words = [...new Set(claims.flatMap((c) => c.words))];
   const facts = claims.flatMap((c) => [...c.required.names.map(nameKey), ...c.required.years, ...c.required.months.map((m) => m.toLowerCase())]);
@@ -42,11 +58,7 @@ export function selectPassages(claims, texts, { max = 10, window = 3, perSource 
   const wins = [];
   for (const [source, t] of [...texts.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     if (!t.ok) continue; // a text that no longer matches its pin is never shown
-    const sents = String(t.text).split(/(?<=[.!?])\s+(?=[A-Z0-9"(])|\n+/).filter((x) => x.trim());
-    for (let i = 0; i < sents.length; i++) {
-      const text = sents.slice(i, i + window).join(" ").trim();
-      if (text.length >= 40) wins.push({ source, i, text, f: folded(text) });
-    }
+    for (const w of windowsOf(source, String(t.text), window)) wins.push(w);
   }
   const df = new Map(words.map((w) => [w, wins.filter((x) => x.f.includes(w)).length]));
   const idf = (w) => Math.log((wins.length + 1) / ((df.get(w) || 0) + 1));

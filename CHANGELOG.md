@@ -1,5 +1,47 @@
 # Coursewerk changelog
 
+## v1.4.0 (2026-12-05)
+
+Owner 2026-12-05: **the textbook, articles and raw documents the teacher uploads are knowledge anchors, but not every
+private file is a source.** The teacher says explicitly which files, or which folder, are sources, and Coursewerk checks the
+course's facts against exactly those. Minor version: a new capability (a new record, two new commands, a new job command,
+the site type definition 1.0.0-dev.10, and a runtime dependency in the job release).
+
+- **The register** (`lib/core/sources.mjs`, `req.sources.register`): registering a file (`private/files/<name>`) or a folder
+  (`private/files/<folder>/`, every file in it now and later) is the instructor's act, logged in the hash-chained decision
+  log in their words (`steering`, `source-registered` / `source-unregistered`, `instructorWords`), like declaring where
+  verification may look. `private/coursewerk/sources.json` mirrors it in the contract's shape (SITE-TYPE-CONTRACT §5 draft
+  18: `{ "format": 1, "sources": [{ "path", "since" }] }`, unknown keys kept), and Alembic reads it to show a Source mark;
+  an entry no logged act backs counts for nothing, and a log that does not verify registers nothing. Paths outside
+  `private/files/`, with `..`, the whole of `private/files/`, or a folder named without its `/` are refused.
+- **`scripts/sources.mjs`**: `register` / `unregister --path … --name … --words "…"`, `list [--read]` (JSON: each registered
+  path, folder or file, the files it covers now, `missing` when none; with `--read`, the files that cannot be read as text).
+- **Anchoring** (`lib/core/registered_corpus.mjs`, `lib/core/source_text.mjs`, `req.sources.anchor`): the registered files are
+  read as text — PDF through **unpdf** (pdf.js built for servers, pure JavaScript, MIT, about 3.5 MB installed, no
+  dependencies; now in `package.json` and the job release's runtime packages), Word `.docx` by a small zip and XML reader
+  of our own (node:zlib), HTML and plain text — and pinned by content (`fileSha256`, the text's `sha256`) under their own
+  path as the source id, in `REGISTERED.json` beside a given corpus (its `SOURCE_CORPUS.json` untouched) or in a cache
+  outside the course. The gate, `verify.mjs` and the thorough check use them with or without `--inputs`; a registered pin
+  is evidence only while the logged register covers it (`admissiblePin`), and `ms1-sources` knows a cited registered path as
+  a declared source. A file is read once (by its hash); a scanned PDF with no text layer, or another kind of file, is listed
+  as unreadable, never guessed. A changed file is a new pin: its old quotes no longer match (`ms1-sources`, "quoted from
+  another version of the text"), and the thorough check checks those facts again against the new text, the new evidence
+  replacing the stale one (`verifySemi` `recheck`, `admitEvidence` `replace`). Passage windows are computed once per text.
+- **The Thorough check in a job uses the registered sources by itself** (`thorough_check_job.mjs`); its summary says how many
+  are registered and read, and, with none registered, that the facts stay owed and the instructor can mark a textbook as a
+  source.
+- **"Use as a source" / "Stop using as a source" as one command** (`scripts/sources_job.mjs --add|--remove --scope-line
+  "Scope: files <path>"`, `lib/core/sources_job.mjs`, `req.sources.job`): pull, import, the instructor's answers, the
+  register in the request's own words, a first read of the files (which cannot be read as text), hand-back and push; no
+  questions handed in.
+- **Site type definition 1.0.0-dev.10**: `sources: { registry: "private/coursewerk/sources.json" }` and the tasks
+  `use-as-source` and `stop-source` (`scopes: ["files"]`, `who: "lead"`). COMPATIBILITY: vendor dev.10 only into an Alembic
+  that accepts `sources` and the scope `files`, with a v1.4.0 job release.
+- **The teacher's files never ship** (`core/shipped.mjs`): `private/files/` and `private/sources/` are Alembic's own paths
+  (SITE-TYPE-CONTRACT §4), so a pack leaves them out and the gate no longer asks to read them.
+- Tests: `tests/sources.test.mjs` (new), `tests/site-type-assets.test.mjs` (dev.10, the two tasks),
+  `tests/one-command-check.test.mjs` (the job's evidence line).
+
 ## v1.3.3 (2026-12-05)
 
 Owner 2026-12-05: **About this course is public, so it wears the front page's theme, and the front page wears the study

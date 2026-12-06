@@ -41,6 +41,9 @@ package/
   private/coursewerk/verification/parts/<sha256>.json # prompt blocks shared by many records, stored once (see below)
   private/coursewerk/corrections/…       # every auto-correction, with its before and after
   private/coursewerk/REFERENCE_RECORD.json # the retrieved references the evidence cites (url, time, hash)
+  private/coursewerk/sources.json         # the teacher's files registered as sources (v1.4.0): {"format": 1, "sources":
+                                          #   [{"path": "private/files/<name>" | "private/files/<folder>/", "since": "<ISO>"}]};
+                                          #   mirrors the instructor's logged acts (scripts/sources.mjs)
   private/coursewerk/LINK_RESOLUTIONS.json # recorded resolution of external links
   private/coursewerk/publish/…           # the instructor's publish decisions
   private/…                    # instructor-only: answer keys, exams, notes (NEVER shared)

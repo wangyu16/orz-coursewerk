@@ -18,6 +18,8 @@ node assistant/scripts/quick_check_job.mjs --scope course              # Scope: 
 node assistant/scripts/thorough_check_job.mjs --scope chapter <slug>   # the same for the Thorough check
 ```
 
+**Use as a source** and **Stop using as a source** are one command each too (see "Registered sources" below).
+
 It prints one short summary (JSON). Run it again only when the summary says `"again": true`. If it says `"ok": false`, say
 what its message says, and run nothing else. The rest of this file is for every other task.
 
@@ -182,7 +184,24 @@ The export that follows a whole-course quick check reuses its result, so it does
 chapter it reuses what the quick check found that is still valid at the chapter's text, sends only what the chapter still
 owes to the blind reviewer, and skips a chapter checked thoroughly and unchanged since; then it runs every check at the
 thorough level once. Its chapter records (`checks/chapters/<slug>.thorough.md`, and a line in `checks/<yyyy-mm>.jsonl`) name
-the quick check's record they built on. There is no source corpus in a job, so the facts' evidence stays owed there.
+the quick check's record they built on. The facts are checked against the sources the instructor registered (below); with
+none registered, the facts' evidence stays owed.
+
+## Registered sources
+
+The instructor's own files are in `work/private/files/` (one level of folders; any kind of file). Only the ones the
+instructor registered are **sources**: what the course's facts are checked against. The register is
+`work/private/coursewerk/sources.json` (a path ending `/` is a folder: every file in it, now and later); the decision log
+holds the instructor's acts, and only those count. Registering is the instructor's act: the ready-made tasks **Use as a
+source** and **Stop using as a source** (their request says `Scope: files <path>`) each run one command,
+`node assistant/scripts/sources_job.mjs --add|--remove --scope-line "<the Scope line>"`, and nothing else. Never register or
+unregister a file any other way in a job, and never infer a source from a folder's name.
+
+The Thorough check uses the registered sources by itself: it reads each registered file once as text (PDF, Word, HTML,
+plain text; a scanned PDF without a text layer cannot be read, and the summary says so), pins it by its content, and sends
+the facts still owed to the blind verifier with it. A file that changed is a new pin: facts checked against its old text
+are checked again. What it reads stays outside `work/`. To see what is registered:
+`node assistant/scripts/sources.mjs list --root work`.
 
 ## What stays the instructor's
 

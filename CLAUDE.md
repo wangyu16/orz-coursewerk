@@ -85,6 +85,7 @@ has said so:
 - opening a new major version;
 - migrating a v0.12 package;
 - declaring where verification may look on the web;
+- registering which of their files are sources (`scripts/sources.mjs`);
 - publishing.
 
 **Yours:**

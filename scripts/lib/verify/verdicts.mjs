@@ -96,10 +96,14 @@ export const admissibleTexts = (root, texts) => { const ledger = pinLedger(readL
 // its answer arrives, so the records and the log are the same as one at a time, only in arrival order (mapLimit, as the
 // quick read and the condensation review since v1.2.0). The results keep the units' order.
 const eachUnit = async (units, { concurrency = 1, stopAt = Infinity }, fn) => (await mapLimit(units, concurrency, async (u) => (Date.now() > stopAt ? undefined : fn(u)))).filter(Boolean);
-export async function verifySemi(root, reader, { texts: given, verifier, only = null, onProgress = () => {}, concurrency = 1, stopAt = Infinity }) {
+// `recheck` (v1.4.0, req.sources.anchor): units whose standing evidence quotes a registered source at an older version of its
+// text (staleRegisteredEvidence) are checked again against the text as it is now; evidence the new check admits replaces
+// the stale evidence for the same facts. A check that does not admit leaves it as it was (and ms1 still names it).
+export async function verifySemi(root, reader, { texts: given, verifier, only = null, recheck = [], onProgress = () => {}, concurrency = 1, stopAt = Infinity }) {
   const texts = admissibleTexts(root, given);
   const all = loadUnits(root, reader), deps = unitDepsHashes(root, reader);
-  const units = all.filter((u) => needsEvidence(u) && !hasAdmitted(root, u, all) && (!only || only.includes(u.id)));
+  const again = new Set(recheck || []);
+  const units = all.filter((u) => needsEvidence(u) && (again.has(u.id) || !hasAdmitted(root, u, all)) && (!only || only.includes(u.id)));
   const plain = new Map([...texts].map(([k, v]) => [k, v.text]));
   return eachUnit(units, { concurrency, stopAt }, async (u) => {
     const lead = leadOf(u, all);
@@ -110,11 +114,30 @@ export async function verifySemi(root, reader, { texts: given, verifier, only = 
     const answer = await verifier(bundle.prompt);
     const admission = settleKept(admit({ claims, passages, texts: plain, raw: answer.raw, nonce: bundle.nonce }), textIds(u), claims, keptClaims(logRecordsOf(readLogText(root))));
     const record = recordDispatch(root, { kind: "semi", unit: u.id, factHash: factHash(u.text), contentHash: u.locator.contentHash, bundle, passages, texts, answer, admission, claims, deps: deps.get(u.id) });
-    if (admission.status === "admitted") admitEvidence(root, reader, u.id, evidenceFrom(record, admission, texts, u.text));
+    if (admission.status === "admitted") admitEvidence(root, reader, u.id, evidenceFrom(record, admission, texts, u.text), again.has(u.id) ? { replace: staleDispatches(u, texts) } : {});
     const r = { unit: u.id, dispatch: record.dispatch, status: admission.status, costUsd: answer.costUsd ?? null, perClaim: admission.perClaim.map((c) => ({ claim: c.claim, status: c.status, reason: c.reason })) };
     onProgress(r);
     return r;
   });
+}
+
+/** The quote-verified evidence of a unit that quotes a registered source at another version of its text than the pinned one
+ *  now: [dispatch ids]. */
+function staleDispatches(u, texts) {
+  return (u.evidence || []).filter((e) => e.type === "quote-verified" && (e.quotes || []).some((q) => {
+    const t = texts.get(q.source);
+    return t?.kind === "registered" && q.textSha256 && q.textSha256 !== t.sha256;
+  })).map((e) => e.dispatch).filter(Boolean);
+}
+/**
+ * The units whose evidence quotes a registered source (v1.4.0, req.sources.anchor) at an older version of its text: the
+ * file changed (a new pin under the same id), so the facts are checked again against the text as it is now. `texts`:
+ * pinnedTexts(...). Returns [unit ids], sorted.
+ */
+export function staleRegisteredEvidence(root, reader, texts) {
+  const registered = new Map([...(texts || new Map())].filter(([, t]) => t.kind === "registered"));
+  if (!registered.size) return [];
+  return loadUnits(root, reader).filter((u) => needsEvidence(u) && staleDispatches(u, registered).length).map((u) => u.id).sort();
 }
 
 /** Re-admit recorded answers under the current admission rules (admission is deterministic: no new dispatch). */

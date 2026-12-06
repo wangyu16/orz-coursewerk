@@ -239,7 +239,7 @@ test("[req.job.one-command] the Thorough check of a chapter is one command, and 
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.out.ok, true); assert.equal(r.out.check, "thorough");
   assert.match(r.out.headline, /^Chemical Equilibrium: .*\(thorough check\)$/);
-  assert.match(r.out.evidence || "", /no source corpus/);
+  assert.match(r.out.evidence || "", /no file is registered as a source/);
   const thCalls = v.calls().slice(before);
   assert.ok(!thCalls.includes("condense") && !thCalls.includes("glance"), "the quick check's results, pushed by its job, are reused by the next job");
   const rec = lastJsonl(s).filter((x) => x.level === "thorough" && x.scope?.chapter === CH);

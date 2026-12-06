@@ -24,6 +24,7 @@ import { atLevel, runLevel } from "../core/check_level.mjs";
 import { glanceFindings } from "../verify/glance.mjs";
 import { condenseFindings } from "../verify/condense.mjs";
 import { gateCacheKey, loadGateCache, saveGateCache } from "../core/gate_cache.mjs";
+import { registeredInputs } from "../core/registered_corpus.mjs";
 import os from "node:os";
 
 /** The modules a quick run starts at once: up to 4, never more than the machine's processors (v1.2.0). */
@@ -47,6 +48,7 @@ export function profileOf(root, given = null) {
 export function runGate(root, { checkpoint = "V8", profile = null, inputsDir = null, level = null, cache = false, parallel = null } = {}) {
   profile = profileOf(root, profile);
   const lv = runLevel(root, level);
+  inputsDir = registeredInputs(root, inputsDir); // the registered sources (v1.4.0): part of what the cached result was run on
   const key = cache ? gateCacheKey(root, { checkpoint, profile, inputsDir }) : null;
   const hit = key ? loadGateCache(root, key) : null;
   const base = hit || gateBase(root, { checkpoint, profile, inputsDir, parallel });
