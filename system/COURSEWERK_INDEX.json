@@ -53,7 +53,7 @@
       "id": "repo:CHANGELOG.md",
       "path": "CHANGELOG.md",
       "type": "release-metadata",
-      "hash": "7457782319b1580c9b637b56d6f3329c62f9415d510d35f365205b3e97112014"
+      "hash": "9c98209ffad1b0385b48cfd8236a3cba85719e99437b3a52cbbd3999ec447344"
     },
     {
       "id": "repo:CLAUDE.md",
@@ -65,7 +65,7 @@
       "id": "repo:COMPATIBILITY.md",
       "path": "COMPATIBILITY.md",
       "type": "agent-constitution",
-      "hash": "d6c759faf8ede682a33cdf79b0c088524fac0ce40033cc53a39da8e0436a03a2"
+      "hash": "125591675e782d7e086c2a3b87f3c88bed6599638d5c15297b7010b0e6fe0acc"
     },
     {
       "id": "repo:design/2026-11-29-light-check-slides-plotly.md",
@@ -173,7 +173,7 @@
       "id": "repo:format-contracts/deliverables.md",
       "path": "format-contracts/deliverables.md",
       "type": "documentation",
-      "hash": "ab0e8ffe5d4415daee55f7e06e3a3267fb774bedee71d4fd3f9a536d185c182a"
+      "hash": "34d1ef764116cd2f0eb8387ef46384cc2fd0406415ff8a027fb22f3dc1749881"
     },
     {
       "id": "repo:GEMINI.md",
@@ -209,7 +209,7 @@
       "id": "repo:PROCEDURE.md",
       "path": "PROCEDURE.md",
       "type": "agent-constitution",
-      "hash": "9da481706dc560d76063d6f24bc8c96f289176f74d724da6160d50b2a3c36f4a"
+      "hash": "68dffc299912296e86b69b1bef1b34d883931aceaff3fb91833d6180f8d92afd"
     },
     {
       "id": "repo:README.md",
@@ -1451,7 +1451,7 @@
       "id": "repo:site-type/site-type.json",
       "path": "site-type/site-type.json",
       "type": "repository-support",
-      "hash": "a37ac63755b25f35517258aacdc2de71949dd1f8ac4a04f7daebe239acaa03ab"
+      "hash": "0bba74a59a8774d131be53ad9ee502f1bc6ec4da95a3d96e57d43fd8b882a59d"
     },
     {
       "id": "repo:site-type/starters/assessment-guide.md",
@@ -1469,7 +1469,7 @@
       "id": "repo:site-type/starters/course-map.md",
       "path": "site-type/starters/course-map.md",
       "type": "repository-support",
-      "hash": "7d63e7b2fd4960a52e7fa67cc8223dbabdef1a286b01cb68d34118163f141653"
+      "hash": "cbccd6ac98397538ba8c2a6fafe3a17ef9a1b3f0e9bb1b27f1dc2841df1c2cf8"
     },
     {
       "id": "repo:site-type/starters/practice.md",
@@ -1481,7 +1481,7 @@
       "id": "repo:site-type/starters/README.md",
       "path": "site-type/starters/README.md",
       "type": "repository-support",
-      "hash": "289693016673762909dffe51f12fcca0666e9926574efb6a234da5c6dc91d5fe"
+      "hash": "0c2af46489c3e1d448ba2afc63cceff999faec324eeacec5afd679e6af623e69"
     },
     {
       "id": "repo:site-type/starters/slides.slides.md",
@@ -1625,7 +1625,7 @@
       "id": "repo:system/REQUIREMENTS.json",
       "path": "system/REQUIREMENTS.json",
       "type": "system-governance",
-      "hash": "cbd58955e5caf51ec5955a6825a6a3241afef10ae1adfc5eb7b262bd11b046ea"
+      "hash": "d71302c2303db0ec15f7784085251d7690eca280c8e1049e86ea928c3bb2a8c0"
     },
     {
       "id": "repo:system/rounds/P1-records.md",
@@ -1811,7 +1811,7 @@
       "id": "repo:templates/starter-sections.json",
       "path": "templates/starter-sections.json",
       "type": "template",
-      "hash": "641dfad4903a00c7d4f76a6dbec3d7a677b27985947508153fbedbe3779ec886"
+      "hash": "a3f1077b89c3fe61e834f11914ed070453b0c7f5f0d0f09be544deb09d89b558"
     },
     {
       "id": "repo:templates/visual-review.example.json",
@@ -2705,7 +2705,7 @@
       "id": "repo:tests/site-type-assets.test.mjs",
       "path": "tests/site-type-assets.test.mjs",
       "type": "test",
-      "hash": "76ec82e704914913b6b2612cffad19fcb790dd4d4c5f0d271e4d489170571c73"
+      "hash": "0e0819b20be643f07f101cdddbf6d206f5326d60d8bb53f17891393df38b47f5"
     },
     {
       "id": "repo:tests/site.test.mjs",
@@ -2849,7 +2849,7 @@
       "id": "repo:VERSION",
       "path": "VERSION",
       "type": "release-metadata",
-      "hash": "4b7147c324d546b4d79f9a8055b0baa3bbb06a1ef52fe7244d4e8c63f11f11df"
+      "hash": "bf7c5bce42fd6c4204ca8499b3e5a4f5a3ba7f61d85932302783b0cef0eedc9b"
     }
   ],
   "relationships": [
@@ -6072,6 +6072,14 @@
       },
       {
         "id": "req.sitetype.no-cost",
+        "phase": "P11",
+        "tiers": [
+          "T1"
+        ],
+        "status": "closed"
+      },
+      {
+        "id": "req.sitetype.one-home",
         "phase": "P11",
         "tiers": [
           "T1"

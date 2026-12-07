@@ -4405,6 +4405,21 @@
       }
     },
     {
+      "id": "req.sitetype.one-home",
+      "phase": "P11",
+      "tiers": [
+        "T1"
+      ],
+      "statement": "One fact, one home (family SITE-TYPE-CONTRACT draft 21, Alembic course-map-v3 §3-§4; site type 1.0.0-dev.11): the description detail says \"from\": { \"doc\": \"course-map\", \"heading\": \"Summary\" } (the course map is a public site document, never under private/), so Alembic can take the description from the published course map's Summary once the instructor chooses it; the course map says \"generated\": { \"heading\": \"Chapter sequence\", \"line\": \"{n}. **{slug}** — {title}\" } (the course map grammar's chapter line), and its starter holds exactly one empty pair of markers (<!-- generated: chapters --> … <!-- /generated -->) under ## Chapter sequence, with the Summary's hint in a comment (an unwritten Summary gives no description). The About this course starter (README) says what belongs there (how the course runs, contact, where it meets) and repeats no fact that has another home (the description, the instructor, office hours, grading, term policies); its hints are comments. templates/starter-sections.json follows the starters.",
+      "source": "owner 2026-12-06 (one course map; one fact, one home: the description's home is the course map's Summary, the chapter list's home is Chapters; About this course no longer repeats them)",
+      "status": "closed",
+      "evidence": {
+        "T1": [
+          "tests/site-type-assets.test.mjs"
+        ]
+      }
+    },
+    {
       "id": "req.sitetype.plain-look",
       "phase": "P11",
       "tiers": [

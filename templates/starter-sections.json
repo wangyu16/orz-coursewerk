@@ -14,6 +14,10 @@
     "practice.md": [
       "## Questions :::: tabs ::: tab Q 1 Write the question here. ::: ::: tab Answer 1 The worked answer. ::: ::::"
     ],
-    "README.md": []
+    "README.md": [
+      "## How the course runs <!-- How the chapters fit together, and how to use each kind of page: study guide, slides, practice questions. -->",
+      "## Contact <!-- How students reach you, and how soon they can expect an answer. -->",
+      "## Where it meets <!-- The room and times, or how to join online. -->"
+    ]
   }
 }

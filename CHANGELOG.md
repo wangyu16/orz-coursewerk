@@ -1,5 +1,25 @@
 # Coursewerk changelog
 
+## v1.4.1 (2026-12-06)
+
+Owner 2026-12-06 (Alembic's one course map, step 3): **one fact, one home.** The course's description lives in the
+course map's Summary, the chapter list in the course's chapters, and About this course no longer repeats either. Patch
+version: the site type definition (1.0.0-dev.11) and two starters; no command, record or check changes.
+
+- **Site type definition 1.0.0-dev.11** (`req.sitetype.one-home`, SITE-TYPE-CONTRACT draft 21): the description detail
+  says `"from": { "doc": "course-map", "heading": "Summary" }` (Alembic takes it from the published course map once the
+  instructor chooses it in Settings; until then the typed description stays), and the course map says `"generated":
+  { "heading": "Chapter sequence", "line": "{n}. **{slug}** — {title}" }` (Alembic writes the chapter list between
+  `<!-- generated: chapters -->` and `<!-- /generated -->` on every chapter change; the line is the course map grammar's,
+  so the spine reads it as before). COMPATIBILITY: vendor dev.11 only into an Alembic that accepts both fields.
+- **Course map starter:** the empty markers under `## Chapter sequence` (Alembic fills them when the course map is
+  started), and the Summary's hint as a comment (an unwritten Summary gives no description).
+- **About this course starter:** says what belongs there: how the course runs, contact, where it meets; the
+  description, the instructor, office hours and term policies have their own places. Its hints are comments, and
+  `templates/starter-sections.json` lists its sections, so the quick check notes one left as the starter wrote it.
+- `format-contracts/deliverables.md` and `PROCEDURE.md`: inside an Alembic course, never edit between the markers.
+- Tests: `tests/site-type-assets.test.mjs` (dev.11, the two fields, both starters).
+
 ## v1.4.0 (2026-12-05)
 
 Owner 2026-12-05: **the textbook, articles and raw documents the teacher uploads are knowledge anchors, but not every

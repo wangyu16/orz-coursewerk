@@ -90,7 +90,9 @@ which is recorded.
 
 ### … [anchor: …]` entries with Type,
   Count, Level and Targets;
-- the course map (`concepts/course.md`) for the chapter list and order.
+- the course map (`concepts/course.md`) for the chapter list and order (in an Alembic course the list between
+  `<!-- generated: chapters -->` and `<!-- /generated -->` is written by Alembic from the course's chapters: never edit
+  inside the markers).
 
 Every node carries a stable anchor (`spine.mjs anchor`). The grammar is in `format-contracts/deliverables.md`
 §Concept maps; `spine.mjs check` must pass.

@@ -87,7 +87,10 @@ FC-16 wins.
 - **Release pin:** Alembic pins a Coursewerk job release by checksum per site type (`oer-course@1`), at
   v1.0.5 or later (compact review records, above).
 - **Site type definition:** `site-type/site-type.json`, under the family's SITE-TYPE-CONTRACT (draft 15); Alembic
-  vendors it by checksum. Its version is `1.0.0-dev.10` (since dev.10 it declares `sources: { registry:
+  vendors it by checksum. Its version is `1.0.0-dev.11` (since dev.11 the description says `"from": { "doc":
+  "course-map", "heading": "Summary" }` and the course map says `"generated": { "heading": "Chapter sequence", "line":
+  "{n}. **{slug}** — {title}" }`, draft 21: vendor dev.11 only into an Alembic whose schema accepts `details[].from` and
+  `documents[].generated` (course-map-v3 step 3); since dev.10 it declares `sources: { registry:
   "private/coursewerk/sources.json" }` and two tasks with `scopes: ["files"]`, "Use as a source" and "Stop using as a
   source", draft 18: vendor dev.10 only into an Alembic whose schema accepts `sources` and the task scope `files`, and only
   together with a v1.4.0 or later job release, which holds `sources_job.mjs` and unpdf; since dev.9 the About page says `"look": "front"` and `website.theme` is `"study-guide"`, draft 17: vendor it only into an Alembic that accepts both; since dev.8 the working documents say `"look": "plain"`, draft 16, Alembic `5919ba67` or later); before that `1.0.0-dev.7` (its tasks carry no `size`: Coursewerk names no credit or

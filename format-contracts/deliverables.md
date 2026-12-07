@@ -208,6 +208,13 @@ that are missing.
 `## Concept sequence` (anchored, `concept.course.<anchor>`), `## Chapter sequence` (`1. **<chapter-slug>** — <title>`,
 matching the manifest's order), an optional `## Objectives` (anchored), and an optional `## Key terms`.
 
+Since site type 1.0.0-dev.11 (SITE-TYPE-CONTRACT draft 21) the chapter list sits between `<!-- generated: chapters -->`
+and `<!-- /generated -->` under `## Chapter sequence`. In an Alembic course Alembic writes it from the course's chapters
+on every chapter change (only between the markers; a block id on a line stays with its chapter): change chapters in
+Alembic, never inside the markers. Offline, write the list there yourself in the same form. `## Summary` is plain prose:
+once the instructor chooses it in Alembic, its published text is the course's description (Discover, the website), so
+write it for a reader who doesn't know the course yet.
+
 `node scripts/spine.mjs check` must pass. It reports every missing section, missing or duplicate anchor, unresolved
 prerequisite or cycle, term bracket naming no node, chapter sequence that disagrees with the manifest, objective
 with no guide section, and guide entry with a missing field.
